@@ -1,9 +1,12 @@
-import { fetchJson, USER_AGENT } from '../http'
+import { fetchJson, sleep, USER_AGENT } from '../http'
 
 const ENDPOINT = 'https://query.wikidata.org/sparql'
 const SILENT_FILM_QID = 'Q226730'
 const PAGE_SIZE = 500
 const DETAILS_BATCH = 200
+/** Публичный WDQS ограничивает частоту, а не только объём. Без паузы между
+ *  последовательными запросами он отдаёт 429 уже на второй странице. */
+const WDQS_PAUSE_MS = 2_000
 
 export type SparqlBinding = Record<string, { type: string; value: string } | undefined>
 export type SparqlResponse = { results: { bindings: SparqlBinding[] } }
@@ -112,6 +115,9 @@ async function fetchFilmIds(): Promise<string[]> {
     ids.push(...page)
     console.log(`[wikidata] QID: ${ids.length}`)
     if (page.length < PAGE_SIZE) break
+    // Пауза между страницами: публичный WDQS троттлит по частоте, а не только
+    // по объёму, и без неё отдаёт 429 уже на второй странице.
+    await sleep(WDQS_PAUSE_MS)
   }
   return ids
 }
@@ -144,6 +150,7 @@ async function fetchDetails(ids: string[]): Promise<WikidataFilm[]> {
       }`
     out.push(...groupWikidataRows(await runQuery(query)))
     console.log(`[wikidata] детали: ${out.length}/${ids.length}`)
+    if (i + DETAILS_BATCH < ids.length) await sleep(WDQS_PAUSE_MS)
   }
   return out
 }
