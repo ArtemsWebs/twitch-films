@@ -1,8 +1,18 @@
 import type { VerdictTier } from '@/domain/verdict/types'
 import type { FilterState, SoundFilter, SortKey } from '@/domain/filters/types'
-import { useState } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 
 type Props = {
   filters: FilterState
@@ -15,7 +25,6 @@ type Props = {
 const TIERS: VerdictTier[] = [
   'public-domain',
   'needs-check',
-  'no-bans-recorded',
   'risk',
   'blocked',
 ]
@@ -39,23 +48,20 @@ function Chip({
   // тир и так уже показан своим цветом в бейдже карточки, а активный фильтр
   // должен читаться как «я это выбрал», а не как повтор вердикта.
   return (
-    <button
+    <Button
       type="button"
       onClick={onClick}
-      className={`rounded px-3 py-1.5 text-left text-[11px] leading-snug transition ${wide ? 'max-w-50 whitespace-normal' : ''} ${
-        active
-          ? 'bg-brand font-semibold text-white'
-          : 'bg-surface-2 text-txt-2 hover:bg-line hover:text-txt'
-      }`}
+      size="xs"
+      variant={active ? 'default' : 'secondary'}
+      className={cn('h-auto text-left leading-snug', wide && 'max-w-50 whitespace-normal')}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
 export function FilterBar({ filters, onChange, sort, onSortChange, genres }: Props) {
   const { t } = useI18n()
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
 
   const toggleTier = (tier: VerdictTier) =>
     onChange({
@@ -101,8 +107,65 @@ export function FilterBar({ filters, onChange, sort, onSortChange, genres }: Pro
     filters.sourceKinds.length > 0 ||
     sort !== 'rating'
 
+  const activeChips: { key: string; label: string; onClear: () => void }[] = [
+    ...filters.genres.map((genre) => ({
+      key: `genre:${genre}`,
+      label: genre,
+      onClear: () =>
+        onChange({
+          ...filters,
+          genres: filters.genres.filter((x) => x !== genre),
+        }),
+    })),
+    ...(filters.sound !== 'any'
+      ? [
+          {
+            key: `sound:${filters.sound}`,
+            label: t(`filter.sound.${filters.sound}` as MessageKey),
+            onClear: () => onChange({ ...filters, sound: 'any' }),
+          },
+        ]
+      : []),
+    ...(filters.audioLicenseKnownOnly
+      ? [
+          {
+            key: 'audioKnown',
+            label: t('filter.audioKnown'),
+            onClear: () => onChange({ ...filters, audioLicenseKnownOnly: false }),
+          },
+        ]
+      : []),
+    ...(filters.runtimeMin !== undefined || filters.runtimeMax !== undefined
+      ? [
+          {
+            key: 'runtime',
+            label: `${t('filter.runtime')}: ${filters.runtimeMin ?? '0'}-${filters.runtimeMax ?? '∞'} min`,
+            onClear: () => onChange({ ...filters, runtimeMin: undefined, runtimeMax: undefined }),
+          },
+        ]
+      : []),
+    ...(filters.yearFrom !== undefined || filters.yearTo !== undefined
+      ? [
+          {
+            key: 'years',
+            label: `${t('filter.years')}: ${filters.yearFrom ?? '...'}-${filters.yearTo ?? '...'}`,
+            onClear: () => onChange({ ...filters, yearFrom: undefined, yearTo: undefined }),
+          },
+        ]
+      : []),
+    ...filters.sourceKinds.map((sourceKind) => ({
+      key: `source:${sourceKind}`,
+      label: t(`evidence.source.${sourceKind}` as MessageKey),
+      onClear: () =>
+        onChange({
+          ...filters,
+          sourceKinds: filters.sourceKinds.filter((x) => x !== sourceKind),
+        }),
+    })),
+  ]
+
   return (
-    <>
+    <Sheet>
       <div className="flex flex-wrap items-center gap-2 border-b border-line pb-4">
         {TIERS.map((tier) => (
           <Chip
@@ -111,88 +174,89 @@ export function FilterBar({ filters, onChange, sort, onSortChange, genres }: Pro
             active={filters.tiers.includes(tier)}
             onClick={() => toggleTier(tier)}
           >
-            {/* Тексты тиров с {year} (no-bans-recorded, blocked) не привязаны
-                к конкретному фильму в фильтре — год подставить нечем, поэтому
-                явный прочерк вместо утечки литерала «{year}» в интерфейс. */}
+            {/* У blocked в шаблоне есть {year}, но в фильтре нет контекста
+                конкретного фильма, поэтому подставляем прочерк. */}
             {t(`tier.${tier}` as MessageKey, { year: '—' })}
           </Chip>
         ))}
 
         <span className="mx-1 h-5 w-px bg-line" />
 
-        <select
-          value=""
-          onChange={(e) => e.target.value && toggleGenre(e.target.value)}
-          className="rounded bg-surface-2 px-3 py-1.5 text-[11px] text-txt-2"
-        >
-          <option value="">{t('filter.genre')}</option>
-          {genres.map((genre) => (
-            <option key={genre} value={genre}>
-              {genre}
-            </option>
-          ))}
-        </select>
-
-        {filters.genres.map((genre) => (
-          <Chip key={genre} active onClick={() => toggleGenre(genre)}>
-            {genre} ✕
-          </Chip>
-        ))}
-
-        <input
+        <Input
           value={filters.query}
           onChange={(e) => onChange({ ...filters, query: e.target.value })}
           placeholder={t('filter.search')}
-          className="min-w-52 flex-1 rounded bg-surface-2 px-3 py-1.5 text-[11px] text-txt placeholder:text-txt-3"
+          className="min-w-52 flex-1 border-none text-[11px]"
         />
 
-        <button
-          type="button"
-          onClick={() => setIsDrawerOpen(true)}
-          className={`rounded border px-3 py-1.5 text-[11px] font-semibold transition ${
-            hasAdvancedFilters
-              ? 'border-brand bg-brand/15 text-brand-light'
-              : 'border-line bg-surface-2 text-txt-2 hover:bg-line hover:text-txt'
-          }`}
-        >
-          {t('filter.more')}
-        </button>
+        <SheetTrigger asChild>
+          <Button
+            type="button"
+            size="xs"
+            variant={hasAdvancedFilters ? 'default' : 'outline'}
+            className={hasAdvancedFilters ? '' : 'text-txt-2'}
+          >
+            {t('filter.more')}
+          </Button>
+        </SheetTrigger>
       </div>
 
-      {isDrawerOpen && (
-        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true">
-          <button
-            type="button"
-            className="absolute inset-0 bg-bg/75"
-            aria-label={t('filter.drawer.close')}
-            onClick={() => setIsDrawerOpen(false)}
-          />
-          <aside className="absolute top-0 right-0 flex h-full w-full max-w-sm flex-col border-l border-line bg-surface shadow-2xl">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <h2 className="text-sm font-semibold text-txt">{t('filter.drawer.title')}</h2>
-              <button
-                type="button"
-                onClick={() => setIsDrawerOpen(false)}
-                className="rounded bg-surface-2 px-2 py-1 text-[11px] text-txt-2 hover:bg-line hover:text-txt"
-              >
-                {t('filter.drawer.close')}
-              </button>
-            </div>
+      {activeChips.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {activeChips.map((chip) => (
+            <Button key={chip.key} type="button" size="xs" variant="secondary" onClick={chip.onClear}>
+              {chip.label} ✕
+            </Button>
+          ))}
+        </div>
+      )}
 
-            <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>{t('filter.drawer.title')}</SheetTitle>
+        </SheetHeader>
+
+        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
+              <section>
+                <p className="mb-2 text-[11px] font-semibold text-txt-2">{t('filter.genre')}</p>
+                <Select onValueChange={(value) => value !== '__none' && toggleGenre(value)} value="__none">
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder={t('filter.genre')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none">{t('filter.genre')}</SelectItem>
+                    {genres.map((genre) => (
+                      <SelectItem key={genre} value={genre}>
+                        {genre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {filters.genres.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {filters.genres.map((genre) => (
+                      <Chip key={`drawer-genre:${genre}`} active onClick={() => toggleGenre(genre)}>
+                        {genre} ✕
+                      </Chip>
+                    ))}
+                  </div>
+                )}
+              </section>
+
               <section>
                 <p className="mb-2 text-[11px] font-semibold text-txt-2">{t('filter.sort')}</p>
-                <select
-                  value={sort}
-                  onChange={(e) => onSortChange(e.target.value as SortKey)}
-                  className="w-full rounded bg-surface-2 px-3 py-2 text-xs text-txt"
-                >
+                <Select value={sort} onValueChange={(value) => onSortChange(value as SortKey)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
                   {SORTS.map((key) => (
-                    <option key={key} value={key}>
+                    <SelectItem key={key} value={key}>
                       {t(`sort.${key}` as MessageKey)}
-                    </option>
+                    </SelectItem>
                   ))}
-                </select>
+                  </SelectContent>
+                </Select>
               </section>
 
               <section>
@@ -230,19 +294,19 @@ export function FilterBar({ filters, onChange, sort, onSortChange, genres }: Pro
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <input
+                  <Input
                     type="number"
                     value={filters.runtimeMin ?? ''}
                     onChange={(e) => setNum('runtimeMin')(e.target.value)}
                     placeholder={t('filter.runtime.min')}
-                    className="rounded bg-surface-2 px-3 py-2 text-xs text-txt placeholder:text-txt-3"
+                    className="text-xs"
                   />
-                  <input
+                  <Input
                     type="number"
                     value={filters.runtimeMax ?? ''}
                     onChange={(e) => setNum('runtimeMax')(e.target.value)}
                     placeholder={t('filter.runtime.max')}
-                    className="rounded bg-surface-2 px-3 py-2 text-xs text-txt placeholder:text-txt-3"
+                    className="text-xs"
                   />
                 </div>
               </section>
@@ -250,19 +314,19 @@ export function FilterBar({ filters, onChange, sort, onSortChange, genres }: Pro
               <section>
                 <p className="mb-2 text-[11px] font-semibold text-txt-2">{t('filter.years')}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <input
+                  <Input
                     type="number"
                     value={filters.yearFrom ?? ''}
                     onChange={(e) => setNum('yearFrom')(e.target.value)}
                     placeholder={t('filter.years.from')}
-                    className="rounded bg-surface-2 px-3 py-2 text-xs text-txt placeholder:text-txt-3"
+                    className="text-xs"
                   />
-                  <input
+                  <Input
                     type="number"
                     value={filters.yearTo ?? ''}
                     onChange={(e) => setNum('yearTo')(e.target.value)}
                     placeholder={t('filter.years.to')}
-                    className="rounded bg-surface-2 px-3 py-2 text-xs text-txt placeholder:text-txt-3"
+                    className="text-xs"
                   />
                 </div>
               </section>
@@ -293,32 +357,31 @@ export function FilterBar({ filters, onChange, sort, onSortChange, genres }: Pro
                   {t('filter.audioKnown')}
                 </Chip>
               </section>
-            </div>
-
-            <div className="border-t border-line p-4">
-              <button
-                type="button"
-                onClick={() => {
-                  onChange({
-                    ...filters,
-                    sound: 'any',
-                    audioLicenseKnownOnly: false,
-                    runtimeMin: undefined,
-                    runtimeMax: undefined,
-                    yearFrom: undefined,
-                    yearTo: undefined,
-                    sourceKinds: [],
-                  })
-                  onSortChange('rating')
-                }}
-                className="w-full rounded bg-surface-2 px-3 py-2 text-xs font-semibold text-txt-2 hover:bg-line hover:text-txt"
-              >
-                {t('filter.reset')}
-              </button>
-            </div>
-          </aside>
         </div>
-      )}
-    </>
+
+        <SheetFooter>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full"
+            onClick={() => {
+              onChange({
+                ...filters,
+                sound: 'any',
+                audioLicenseKnownOnly: false,
+                runtimeMin: undefined,
+                runtimeMax: undefined,
+                yearFrom: undefined,
+                yearTo: undefined,
+                sourceKinds: [],
+              })
+              onSortChange('rating')
+            }}
+          >
+            {t('filter.reset')}
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   )
 }

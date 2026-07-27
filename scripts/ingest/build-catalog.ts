@@ -27,7 +27,8 @@ async function main(): Promise<void> {
   const index = await writeShards(assembled)
   console.log(
     `[ingest] готово: ${index.total} фильмов — ` +
-      `public domain ${index.byTier['public-domain']}, требуют проверки ${index.byTier['needs-check']}`,
+      `public-domain ${index.byTier['public-domain']}, needs-check ${index.byTier['needs-check']}, ` +
+      `risk ${index.byTier.risk}, blocked ${index.byTier.blocked}`,
   )
 }
 

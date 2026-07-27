@@ -34,7 +34,6 @@ export async function writeShards(films: AssembledFilm[]): Promise<CatalogIndex>
     byTier: {
       'public-domain': entries.filter((e) => e.tier === 'public-domain').length,
       'needs-check': entries.filter((e) => e.tier === 'needs-check').length,
-      'no-bans-recorded': entries.filter((e) => e.tier === 'no-bans-recorded').length,
       risk: entries.filter((e) => e.tier === 'risk').length,
       blocked: entries.filter((e) => e.tier === 'blocked').length,
     },

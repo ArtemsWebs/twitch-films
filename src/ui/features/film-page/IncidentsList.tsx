@@ -27,7 +27,7 @@ export function IncidentsList({ imdbId }: { imdbId?: string }) {
       <h2 className="text-sm font-semibold">{t('film.incidents')}</h2>
       {matched.length === 0 ? (
         // Нейтральная формулировка — «не зафиксировано» это факт о базе,
-        // а не «можно», ровно как и для тира no-bans-recorded (спека 2.4).
+        // а не «можно» — отсутствие кейсов не равно безопасному показу.
         <p className="mt-2 text-xs text-txt-3">{t('film.incidents.none')}</p>
       ) : (
         <ul className="mt-3">

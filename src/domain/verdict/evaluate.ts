@@ -48,12 +48,11 @@ export function evaluateVerdict(f: FilmFacts, ctx: VerdictContext): Verdict {
     return { tier: 'blocked', checks, copyrightExpiresYear }
   }
 
-  // 'no-bans-recorded' достижим только из этой ветки (копирайт активен/неизвестен) —
-  // для истёкшего копирайта он не выдаётся никогда и не эквивалентен public-domain
-  // нигде в коде. См. спеку, раздел 2.4, «Почему no-bans-recorded не повышается».
   if (ctx.incidents.length > 0) {
     return { tier: 'risk', checks, copyrightExpiresYear }
   }
 
-  return { tier: 'no-bans-recorded', checks, copyrightExpiresYear }
+  // После упрощения модели до четырёх статусов отсутствие инцидентов при
+  // активном/неподтверждённом копирайте остаётся риск-сценарием.
+  return { tier: 'risk', checks, copyrightExpiresYear }
 }

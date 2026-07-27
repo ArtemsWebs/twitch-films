@@ -65,7 +65,7 @@ describe('evaluateVerdict', () => {
     })
   })
 
-  describe('копирайт активен или неизвестен: blocked / risk / no-bans-recorded', () => {
+  describe('копирайт активен или неизвестен: blocked / risk', () => {
     const activeCopyright = makeFacts({
       copyright: {
         wikidataStatus: 'copyrighted' as const,
@@ -104,8 +104,8 @@ describe('evaluateVerdict', () => {
       expect(verdict.tier).toBe('risk')
     })
 
-    it('ни инцидентов, ни агрессивного правообладателя → no-bans-recorded', () => {
-      expect(evaluateVerdict(activeCopyright, US()).tier).toBe('no-bans-recorded')
+    it('ни инцидентов, ни агрессивного правообладателя → risk', () => {
+      expect(evaluateVerdict(activeCopyright, US()).tier).toBe('risk')
     })
 
     it('copyrightExpiresYear = publishedYear + 95', () => {
@@ -136,11 +136,11 @@ describe('evaluateVerdict', () => {
       expect(verdict.tier).not.toBe('public-domain')
     })
 
-    it('unknown статус копирайта — худший случай no-bans-recorded, не блокировка на пустом месте', () => {
+    it('unknown статус копирайта — риск, но не блокировка на пустом месте', () => {
       const facts = makeFacts({
         copyright: { publicDomainIn: [], onWikipediaPdList: false },
       })
-      expect(evaluateVerdict(facts, US()).tier).toBe('no-bans-recorded')
+      expect(evaluateVerdict(facts, US()).tier).toBe('risk')
     })
 
     it('copyrightExpiresYear на public-domain и needs-check не выставляется — число там не имеет смысла', () => {
@@ -150,16 +150,16 @@ describe('evaluateVerdict', () => {
     })
   })
 
-  describe('no-bans-recorded достижим только при активном копирайте', () => {
-    it('никогда не выдаётся для фильма с истёкшим копирайтом', () => {
+  describe('risk при истёкшем копирайте не выставляется без оснований', () => {
+    it('для фильма с истёкшим копирайтом остаётся верхняя ветка public-domain/needs-check', () => {
       // makeFacts() — заведомо PD-фильм; какие бы инциденты/флаги ни пришли в
       // контексте, copyright-expired проходит и композиция уходит в верхнюю
-      // ветку (public-domain/needs-check), а не в no-bans-recorded.
+      // ветку (public-domain/needs-check), а не в risk без причин.
       const verdict = evaluateVerdict(
         makeFacts(),
         US({ isAggressiveRightsholder: false, incidents: [] }),
       )
-      expect(verdict.tier).not.toBe('no-bans-recorded')
+      expect(verdict.tier).not.toBe('risk')
     })
   })
 

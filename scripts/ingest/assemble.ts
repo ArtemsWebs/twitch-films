@@ -97,19 +97,18 @@ export function assembleFilm(
     overview: { en: cinemeta?.description ?? '' },
     rating: cinemeta?.imdbRating,
     copyright: {
-      // Выборка построена на P6216 = public domain, поэтому статус известен.
-      wikidataStatus: 'public-domain',
-      publicDomainIn: ['US'],
+      // Для современного диапазона часть фильмов имеет active copyright.
+      // Используем P6216 из Wikidata напрямую, а не захардкоженный PD.
+      wikidataStatus: wd.copyrightStatus ?? 'unknown',
+      publicDomainIn: wd.copyrightStatus === 'public-domain' ? ['US'] : [],
       publishedYear: wd.year,
       onWikipediaPdList: false,
     },
     sources,
   }
 
-  // Каталог по построению содержит только PD-фильмы (wikidataStatus зафиксирован
-  // выше как 'public-domain'), поэтому composition в evaluateVerdict никогда не
-  // доходит до ветки, где используются incidents/isAggressiveRightsholder — она
-  // актуальна только для будущего режима «проверь любой фильм» (не в этой задаче).
+  // В ingest-режиме внешние инциденты не матчатся: их приклеивает UI-ветка
+  // проверки фильма. Здесь считаем только по данным текущего фильма.
   const ctx = { region: VERDICT_REGION, incidents: [], isAggressiveRightsholder: false }
   return { ...facts, verdict: evaluateVerdict(facts, ctx) }
 }

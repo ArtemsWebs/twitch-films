@@ -5,14 +5,13 @@ import { VerdictBadge } from './VerdictBadge'
 describe('VerdictBadge', () => {
   it('показывает вердикт словом, а не только цветом', () => {
     const { getByText } = renderWithProviders(<VerdictBadge tier="public-domain" />)
-    expect(getByText('Public domain')).toBeTruthy()
+    expect(getByText('Safe')).toBeTruthy()
   })
 
   it('рендерит все тиры без падения', () => {
     for (const tier of [
       'public-domain',
       'needs-check',
-      'no-bans-recorded',
       'risk',
       'blocked',
     ] as const) {

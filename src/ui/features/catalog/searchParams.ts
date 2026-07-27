@@ -7,7 +7,6 @@ export type CatalogSearch = Record<string, string>
 const TIERS: readonly VerdictTier[] = [
   'public-domain',
   'needs-check',
-  'no-bans-recorded',
   'risk',
   'blocked',
 ]

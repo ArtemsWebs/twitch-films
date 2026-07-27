@@ -8,9 +8,6 @@ export const ru: Record<MessageKey, string> = {
 
   'tier.public-domain': 'Безопасный',
   'tier.needs-check': 'Требует проверки',
-  'tier.no-bans-recorded': 'Копирайт активен до {year}. Банов не зафиксировано',
-  'tier.no-bans-recorded.caveat':
-    'Отсутствие зафиксированных банов — факт о нашей базе, а не о фильме. Претензии приходят с задержкой и выборочно — подробности в «Почему такой вердикт».',
   'tier.risk': 'Риск бана',
   'tier.blocked': 'Заблокирован',
 

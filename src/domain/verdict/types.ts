@@ -4,7 +4,6 @@ import type { Incident } from '../incidents/types'
 export type VerdictTier =
   | 'public-domain'
   | 'needs-check'
-  | 'no-bans-recorded'
   | 'risk'
   | 'blocked'
 

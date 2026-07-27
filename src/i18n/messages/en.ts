@@ -4,13 +4,10 @@ export const en = {
   'app.disclaimer':
     'This is a verification aid, not legal advice. The final decision and responsibility for your stream remain yours.',
 
-  'tier.public-domain': 'Public domain',
-  'tier.needs-check': 'Needs check',
-  'tier.no-bans-recorded': 'Copyright active until {year}. No bans recorded',
-  'tier.no-bans-recorded.caveat':
-    'No recorded bans is a fact about our database, not about this film. Enforcement is delayed and selective — see "Why this verdict" for details.',
-  'tier.risk': 'Incidents recorded for this franchise or rightsholder',
-  'tier.blocked': 'Copyright active until {year}',
+  'tier.public-domain': 'Safe',
+  'tier.needs-check': 'Review',
+  'tier.risk': 'Risk of ban',
+  'tier.blocked': 'Blocked',
 
   'filter.tier': 'Verdict',
   'filter.sound': 'Sound',

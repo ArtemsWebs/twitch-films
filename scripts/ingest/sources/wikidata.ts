@@ -2,6 +2,8 @@ import { fetchJson, sleep, USER_AGENT } from '../http'
 
 const ENDPOINT = 'https://query.wikidata.org/sparql'
 const SILENT_FILM_QID = 'Q226730'
+const PUBLIC_DOMAIN_QID = 'Q19652'
+const START_YEAR = 1985
 const PAGE_SIZE = 500
 const DETAILS_BATCH = 200
 /** Публичный WDQS ограничивает частоту, а не только объём. Без паузы между
@@ -17,6 +19,7 @@ export type WikidataFilm = {
   titleEn: string
   titleRu?: string
   year?: number
+  copyrightStatus?: 'public-domain' | 'copyrighted'
   imdbId?: string
   durationMin?: number
   isSilent: boolean
@@ -37,6 +40,11 @@ function pushUnique(list: string[], value?: string): void {
   if (value && !list.includes(value)) list.push(value)
 }
 
+function mapCopyrightStatus(uri?: string): WikidataFilm['copyrightStatus'] | undefined {
+  if (!uri) return undefined
+  return qidFromUri(uri) === PUBLIC_DOMAIN_QID ? 'public-domain' : 'copyrighted'
+}
+
 export function groupWikidataRows(res: SparqlResponse): WikidataFilm[] {
   const byId = new Map<string, WikidataFilm>()
 
@@ -52,6 +60,7 @@ export function groupWikidataRows(res: SparqlResponse): WikidataFilm[] {
         titleEn: row.labelEn?.value ?? id,
         titleRu: row.labelRu?.value,
         year: row.year ? Number(row.year.value) : undefined,
+        copyrightStatus: mapCopyrightStatus(row.copyrightStatus?.value),
         imdbId: row.imdbId?.value,
         durationMin: row.durationMin ? Math.round(Number(row.durationMin.value)) : undefined,
         isSilent: false,
@@ -82,6 +91,7 @@ export function groupWikidataRows(res: SparqlResponse): WikidataFilm[] {
 
     // Поля могли отсутствовать в первой строке, но прийти в следующей.
     film.titleRu ??= row.labelRu?.value
+    film.copyrightStatus ??= mapCopyrightStatus(row.copyrightStatus?.value)
     film.durationMin ??= row.durationMin
       ? Math.round(Number(row.durationMin.value))
       : undefined
@@ -101,12 +111,15 @@ async function runQuery(query: string): Promise<SparqlResponse> {
 /** Шаг 1: только QID. Пагинация нужна, потому что WDQS близок к таймауту. */
 async function fetchFilmIds(): Promise<string[]> {
   const ids: string[] = []
+  const currentYear = new Date().getUTCFullYear()
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const query = `
-      SELECT DISTINCT ?film WHERE {
-        ?film wdt:P31 wd:Q11424 ; wdt:P6216 wd:Q19652 .
+      SELECT DISTINCT ?film ?year WHERE {
+        ?film wdt:P31 wd:Q11424 ; wdt:P577 ?pubDate .
+        BIND(YEAR(?pubDate) AS ?year)
+        FILTER(?year >= ${START_YEAR} && ?year <= ${currentYear})
         { ?film wdt:P724 [] } UNION { ?film wdt:P10 [] } UNION { ?film wdt:P1651 [] }
-      } ORDER BY ?film LIMIT ${PAGE_SIZE} OFFSET ${offset}`
+      } ORDER BY DESC(?year) ?film LIMIT ${PAGE_SIZE} OFFSET ${offset}`
     const res = await runQuery(query)
     const page = res.results.bindings
       .map((b) => b.film?.value)
@@ -129,12 +142,13 @@ async function fetchDetails(ids: string[]): Promise<WikidataFilm[]> {
     const batch = ids.slice(i, i + DETAILS_BATCH)
     const values = batch.map((id) => `wd:${id}`).join(' ')
     const query = `
-      SELECT ?film ?labelEn ?labelRu ?year ?imdbId ?durationMin ?silentGenre
+      SELECT ?film ?labelEn ?labelRu ?year ?copyrightStatus ?imdbId ?durationMin ?silentGenre
              ?ia ?commons ?yt ?directorLabel ?genreLabel ?countryCode ?bw WHERE {
         VALUES ?film { ${values} }
         OPTIONAL { ?film rdfs:label ?labelEn FILTER(LANG(?labelEn) = "en") }
         OPTIONAL { ?film rdfs:label ?labelRu FILTER(LANG(?labelRu) = "ru") }
         OPTIONAL { ?film wdt:P577 ?pubDate . BIND(YEAR(?pubDate) AS ?year) }
+        OPTIONAL { ?film wdt:P6216 ?copyrightStatus }
         OPTIONAL { ?film wdt:P345 ?imdbId }
         OPTIONAL { ?film wdt:P2047 ?durationMin }
         OPTIONAL { ?film wdt:P136 ?silentGenre FILTER(?silentGenre = wd:${SILENT_FILM_QID}) }

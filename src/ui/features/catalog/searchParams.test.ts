@@ -18,12 +18,11 @@ describe('searchToFilters', () => {
     expect(searchToFilters({ tier: 'public-domain,purple' }).tiers).toEqual(['public-domain'])
   })
 
-  it('читает все пять тиров', () => {
-    const tiers = 'public-domain,needs-check,no-bans-recorded,risk,blocked'
+  it('читает все четыре тира', () => {
+    const tiers = 'public-domain,needs-check,risk,blocked'
     expect(searchToFilters({ tier: tiers }).tiers).toEqual([
       'public-domain',
       'needs-check',
-      'no-bans-recorded',
       'risk',
       'blocked',
     ])

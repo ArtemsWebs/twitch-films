@@ -6,6 +6,7 @@ import type { SortKey } from '@/domain/filters/types'
 import { fetchCatalogIndex } from '@/data/catalog/client'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages'
+import { Button } from '@/components/ui/button'
 import { CatalogGrid, type Density } from '@/ui/features/catalog/CatalogGrid'
 import { FilterBar } from '@/ui/features/catalog/FilterBar'
 import {
@@ -69,16 +70,16 @@ function CatalogPage() {
       </div>
       <div className="mb-3 flex justify-end gap-0.5">
         {(['normal', 'compact'] as const).map((value) => (
-          <button
+          <Button
             key={value}
             type="button"
             onClick={() => setDensity(value)}
-            className={`rounded px-2.5 py-1 text-[10px] font-semibold ${
-              density === value ? 'bg-surface-2 text-txt' : 'text-txt-2'
-            }`}
+            size="xs"
+            variant={density === value ? 'secondary' : 'ghost'}
+            className="px-2.5 py-1 text-[10px]"
           >
             {t(`density.${value}` as MessageKey)}
-          </button>
+          </Button>
         ))}
       </div>
       <CatalogGrid entries={visible} density={density} />

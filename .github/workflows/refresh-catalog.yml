@@ -30,7 +30,7 @@ jobs:
 
       - name: Сводка изменений вердиктов
         run: |
-          node -e "const fs=require('node:fs'); const i=JSON.parse(fs.readFileSync('./public/data/index.json','utf8')); const t=i.byTier||{}; console.log('Всего:', i.total); console.log('public-domain:', t['public-domain'] ?? 0); console.log('needs-check:', t['needs-check'] ?? 0); console.log('no-bans-recorded:', t['no-bans-recorded'] ?? 0); console.log('risk:', t['risk'] ?? 0); console.log('blocked:', t['blocked'] ?? 0);" >> $GITHUB_STEP_SUMMARY
+          node -e "const fs=require('node:fs'); const i=JSON.parse(fs.readFileSync('./public/data/index.json','utf8')); const t=i.byTier||{}; console.log('Всего:', i.total); console.log('public-domain:', t['public-domain'] ?? 0); console.log('needs-check:', t['needs-check'] ?? 0); console.log('risk:', t['risk'] ?? 0); console.log('blocked:', t['blocked'] ?? 0);" >> $GITHUB_STEP_SUMMARY
 
       - uses: peter-evans/create-pull-request@v6
         with:

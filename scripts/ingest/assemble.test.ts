@@ -10,6 +10,7 @@ function wd(over: Partial<WikidataFilm> = {}): WikidataFilm {
     titleEn: 'Nosferatu',
     titleRu: 'Носферату',
     year: 1922,
+    copyrightStatus: 'public-domain',
     imdbId: 'tt0013442',
     isSilent: true,
     isColor: false,
@@ -155,10 +156,21 @@ describe('assembleFilm', () => {
     expect(film.sources[1]!.url).toBe('https://www.youtube.com/watch?v=abc123')
   })
 
-  it('всегда выставляет PD в США — это основание для тира', () => {
+  it('переносит статус копирайта из Wikidata в итоговые факты', () => {
     const film = assembleFilm(wd(), new Map([['nosferatu', ia()]]), cinemeta())
     expect(film.copyright.publicDomainIn).toContain('US')
     expect(film.copyright.wikidataStatus).toBe('public-domain')
+  })
+
+  it('для copyrighted-фильма не помечает public domain по регионам', () => {
+    const film = assembleFilm(
+      wd({ copyrightStatus: 'copyrighted', iaIds: [], commonsFiles: [], ytIds: [] }),
+      new Map(),
+      cinemeta(),
+    )
+    expect(film.copyright.wikidataStatus).toBe('copyrighted')
+    expect(film.copyright.publicDomainIn).toEqual([])
+    expect(film.verdict.tier).toBe('risk')
   })
 
   it('фильм без года не роняет сборку, а получает 0 и уезжает в жёлтый', () => {
