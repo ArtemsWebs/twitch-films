@@ -91,6 +91,15 @@ export const ru: Record<MessageKey, string> = {
   'film.cast': 'В ролях',
   'film.whyTier': 'Почему такой вердикт',
 
+  'film.incidents': 'Зафиксированные случаи',
+  'film.incidents.none': 'В нашей базе не зафиксировано случаев по этому фильму.',
+  'film.incidents.source': 'Источник',
+
+  'incident.sourceKind.news-outlet': 'Издание',
+  'incident.sourceKind.primary': 'Первоисточник',
+  'incident.sourceKind.aggregator': 'Агрегатор / репост',
+  'incident.sourceKind.platform': 'Заявление платформы',
+
   'error.catalog': 'Не удалось загрузить каталог.',
   'error.film': 'Не удалось загрузить фильм.',
   'error.checkUnavailable':

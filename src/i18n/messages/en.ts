@@ -88,6 +88,15 @@ export const en = {
   'film.cast': 'Cast',
   'film.whyTier': 'Why this verdict',
 
+  'film.incidents': 'Recorded incidents',
+  'film.incidents.none': 'No incidents recorded for this film in our database.',
+  'film.incidents.source': 'Source',
+
+  'incident.sourceKind.news-outlet': 'News outlet',
+  'incident.sourceKind.primary': 'Primary source',
+  'incident.sourceKind.aggregator': 'Aggregator / repost',
+  'incident.sourceKind.platform': 'Platform statement',
+
   'error.catalog': 'Could not load the catalog.',
   'error.film': 'Could not load this film.',
   'error.checkUnavailable': 'Film lookup is temporarily unavailable. The catalog still works.',
