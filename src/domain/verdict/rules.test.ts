@@ -7,8 +7,10 @@ import {
   silent,
   pdInRegion,
   matureRisk,
+  isPublicDomainLicense,
+  PD_LICENSES,
 } from './rules'
-import { makeFacts } from './fixtures'
+import { makeFacts } from '@/testing/factories'
 
 describe('copyrightExpired', () => {
   it('проходит, когда Wikidata говорит public-domain', () => {
@@ -217,5 +219,39 @@ describe('matureRisk', () => {
 
   it('проходит, когда жанров нет', () => {
     expect(matureRisk(makeFacts({ genres: [] })).status).toBe('pass')
+  })
+})
+
+describe('isPublicDomainLicense', () => {
+  it('pd-mark-1.0 — безопасно', () => {
+    expect(isPublicDomainLicense('pd-mark-1.0')).toBe(true)
+  })
+
+  it('cc0 — безопасно', () => {
+    expect(isPublicDomainLicense('cc0')).toBe(true)
+  })
+
+  it('cc-by — небезопасно', () => {
+    expect(isPublicDomainLicense('cc-by')).toBe(false)
+  })
+
+  it('cc-by-sa — небезопасно', () => {
+    expect(isPublicDomainLicense('cc-by-sa')).toBe(false)
+  })
+
+  it('other — небезопасно', () => {
+    expect(isPublicDomainLicense('other')).toBe(false)
+  })
+
+  it('unknown — небезопасно', () => {
+    expect(isPublicDomainLicense('unknown')).toBe(false)
+  })
+
+  it('undefined — небезопасно', () => {
+    expect(isPublicDomainLicense(undefined)).toBe(false)
+  })
+
+  it('PD_LICENSES не содержит unknown — на этом инварианте держится весь аудиопуть', () => {
+    expect(PD_LICENSES).not.toContain('unknown')
   })
 })

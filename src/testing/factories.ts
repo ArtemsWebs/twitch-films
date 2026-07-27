@@ -1,4 +1,4 @@
-import type { FilmFacts } from '../film/types'
+import type { FilmFacts } from '@/domain/film/types'
 
 /** Базовый фильм: PD подтверждён, есть источник с PD-лицензией, немой.
  *  Это заведомо зелёный фильм. Тесты меняют по одному полю. */

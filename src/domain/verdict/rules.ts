@@ -17,10 +17,19 @@ export function copyrightExpired(f: FilmFacts): Check {
 }
 
 /** Лицензии, при которых показ безопасен без дополнительных условий. */
-const PD_LICENSES: readonly LicenseId[] = ['pd-mark-1.0', 'cc0']
+export const PD_LICENSES: readonly LicenseId[] = ['pd-mark-1.0', 'cc0']
 
 /** Жанры, которые на Twitch требуют метку Mature Content. */
 const MATURE_GENRES: readonly string[] = ['horror', 'thriller', 'war', 'crime']
+
+/** Единственное место, где решается «эта лицензия безопасна».
+ *  Явное отсечение 'unknown' — defence in depth: PD_LICENSES его и так не
+ *  содержит, но если список когда-нибудь расширят, ложное «безопасно»
+ *  на звуковом фильме означает реальный бан живого человека. */
+export function isPublicDomainLicense(license: LicenseId | 'unknown' | undefined): boolean {
+  if (license === undefined || license === 'unknown') return false
+  return PD_LICENSES.includes(license)
+}
 
 function playable(f: FilmFacts): WatchSource[] {
   return f.sources.filter((s) => s.kind !== 'provider')
@@ -41,7 +50,7 @@ export function hasPlayableSource(f: FilmFacts): Check {
 export function videoLicenseExplicit(f: FilmFacts): Check {
   const id = 'video-license' as const
   const sources = playable(f)
-  const ok = sources.find((s) => s.videoLicense && PD_LICENSES.includes(s.videoLicense))
+  const ok = sources.find((s) => isPublicDomainLicense(s.videoLicense))
   if (ok) return { id, status: 'pass', evidence: sourceEvidence(ok) }
   const stated = sources.find((s) => s.videoLicense)
   if (stated) return { id, status: 'fail', evidence: sourceEvidence(stated) }
@@ -51,9 +60,7 @@ export function videoLicenseExplicit(f: FilmFacts): Check {
 export function audioLicenseKnown(f: FilmFacts): Check {
   const id = 'audio-license' as const
   const sources = playable(f)
-  const ok = sources.find(
-    (s) => s.audioLicense && s.audioLicense !== 'unknown' && PD_LICENSES.includes(s.audioLicense),
-  )
+  const ok = sources.find((s) => isPublicDomainLicense(s.audioLicense))
   if (ok) return { id, status: 'pass', evidence: sourceEvidence(ok) }
   const restored = sources.find((s) => s.hasRestoredScore)
   if (restored) return { id, status: 'fail', evidence: sourceEvidence(restored) }
