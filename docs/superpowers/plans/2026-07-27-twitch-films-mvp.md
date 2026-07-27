@@ -76,12 +76,14 @@ npm i -D typescript@7.0.2 vite@8.1.5 @vitejs/plugin-react@6.0.4 vitest@4.1.10 ta
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "tsc -b && vitest run",
     "test:watch": "vitest",
     "ingest": "tsx scripts/ingest/build-catalog.ts"
   }
 }
 ```
+
+**Почему `test` включает `tsc -b`, а не только `vitest run`.** Часть инвариантов домена держится на системе типов, а не на рантайм-поведении. Показательный пример — `isPublicDomainLicense`: отсечение `'unknown'` там обязательно для компиляции (`PD_LICENSES.includes` не принимает `LicenseId | 'unknown'`), но удалить его и не заметить нельзя только потому, что тайпчек падает. Без `tsc` в `test` такая регрессия на самом опасном пути прошла бы зелёной. `test:watch` остаётся чистым vitest — он для внутреннего цикла.
 
 - [ ] **Step 3: Создать `tsconfig.json`**
 
