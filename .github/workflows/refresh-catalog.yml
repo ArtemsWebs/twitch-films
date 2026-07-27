@@ -1,0 +1,46 @@
+name: refresh-catalog
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Собрать каталог
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: npm run ingest
+
+      - name: Сводка изменений вердиктов
+        run: |
+          node -e "const fs=require('node:fs'); const i=JSON.parse(fs.readFileSync('./public/data/index.json','utf8')); const t=i.byTier||{}; console.log('Всего:', i.total); console.log('public-domain:', t['public-domain'] ?? 0); console.log('needs-check:', t['needs-check'] ?? 0); console.log('no-bans-recorded:', t['no-bans-recorded'] ?? 0); console.log('risk:', t['risk'] ?? 0); console.log('blocked:', t['blocked'] ?? 0);" >> $GITHUB_STEP_SUMMARY
+
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "data: обновление каталога"
+          branch: data/refresh-catalog
+          delete-branch: true
+          title: "data: обновление каталога"
+          body: |
+            Автоматическое обновление шардов из Wikidata, Internet Archive и TMDB.
+
+            Перед merge свериться со сводкой в логе job: если распределение по тирам
+            сдвинулось резко, значит изменилось поведение правил, а не только данные.
+          add-paths: public/data
