@@ -1,0 +1,84 @@
+import type { MessageKey } from './en'
+
+export const ru: Record<MessageKey, string> = {
+  'app.title': 'twitchfilms',
+  'app.tagline': '{total} фильмов · {safe} безопасны для стрима',
+  'app.disclaimer':
+    'Это помощь в проверке, а не юридическая консультация. Итоговое решение и ответственность за стрим остаются за вами.',
+
+  'tier.green': 'Безопасно',
+  'tier.yellow': 'Проверь дорожку',
+  'tier.red': 'Нельзя',
+
+  'filter.tier': 'Вердикт',
+  'filter.sound': 'Звук',
+  'filter.sound.any': 'Любой',
+  'filter.sound.silent': 'Немые',
+  'filter.sound.sound': 'Со звуком',
+  'filter.audioKnown': 'Лицензия дорожки подтверждена',
+  'filter.runtime': 'Длительность',
+  'filter.genre': 'Жанр',
+  'filter.years': 'Годы',
+  'filter.source': 'Источник',
+  'filter.search': 'Поиск по названию или режиссёру',
+  'filter.reset': 'Сбросить',
+
+  'sort.rating': 'Рейтинг',
+  'sort.year': 'Год',
+  'sort.runtime': 'Длительность',
+  'sort.popularity': 'Популярность',
+
+  'density.normal': 'Обычно',
+  'density.compact': 'Компактно',
+
+  'check.copyright-expired': 'Копирайт истёк',
+  'check.playable-source': 'Есть воспроизводимый источник',
+  'check.video-license': 'Лицензия видео указана явно',
+  'check.audio-license': 'Лицензия звуковой дорожки',
+  'check.silent': 'Немой фильм',
+  'check.pd-in-region': 'Public domain в вашем регионе',
+  'check.mature-risk': 'Метка Mature Content',
+
+  'check.copyright-expired.pass': 'Статус public domain подтверждён источником.',
+  'check.copyright-expired.fail':
+    'Копирайт активен. Показ на стриме грозит DMCA-страйком.',
+  'check.copyright-expired.unknown': 'Подтвердить статус копирайта не удалось.',
+  'check.playable-source.pass': 'Есть как минимум одна свободно доступная копия.',
+  'check.playable-source.fail': 'Свободно доступной копии не найдено.',
+  'check.video-license.pass': 'У копии указана Public Domain Mark 1.0 или CC0.',
+  'check.video-license.fail': 'У копии указана лицензия, которая не является public domain.',
+  'check.video-license.unknown': 'В метаданных копии лицензия не указана.',
+  'check.audio-license.pass': 'Лицензия дорожки явно public domain.',
+  'check.audio-license.fail':
+    'У этой копии добавленный саундтрек со своим копирайтом. Заглуши звук и поставь свою музыку.',
+  'check.audio-license.unknown':
+    'Лицензия дорожки не указана. Фильм звуковой, поэтому риск audio-only претензии остаётся. Проверь дорожку вручную или заглуши звук и поставь свою музыку.',
+  'check.silent.pass': 'Дорожки нет, значит претензия по звуку невозможна.',
+  'check.silent.fail': 'Фильм звуковой, дорожку нужно проверить.',
+  'check.pd-in-region.pass': 'Public domain в вашем регионе подтверждён.',
+  'check.pd-in-region.fail':
+    'Public domain в США, но в вашем регионе не подтверждён. Вердикт считается по американскому праву, потому что именно по нему работает Twitch.',
+  'check.pd-in-region.unknown': 'Статус public domain по странам неизвестен.',
+  'check.mature-risk.pass': 'Метка Mature Content не нужна.',
+  'check.mature-risk.fail':
+    'Выстави метку Mature Content в настройках стрима. Это не про копирайт, но тоже бан-риск.',
+
+  'evidence.wikidata': 'Wikidata',
+  'evidence.source.internet-archive': 'Internet Archive',
+  'evidence.source.wikimedia-commons': 'Wikimedia Commons',
+  'evidence.source.youtube': 'YouTube',
+  'evidence.source.provider': 'Стриминговый сервис',
+
+  'film.watchOn': 'Смотреть на {source}',
+  'film.whereElse': 'Где ещё посмотреть',
+  'film.director': 'Режиссёр',
+  'film.cast': 'В ролях',
+  'film.whyTier': 'Почему такой вердикт',
+
+  'error.catalog': 'Не удалось загрузить каталог.',
+  'error.film': 'Не удалось загрузить фильм.',
+  'error.checkUnavailable':
+    'Проверка фильмов временно недоступна. Каталог продолжает работать.',
+  'error.retry': 'Повторить',
+  'empty.noResults': 'Под эти фильтры не подходит ни один фильм.',
+}

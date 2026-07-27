@@ -20,3 +20,14 @@ export type Check = { id: CheckId; status: CheckStatus; evidence?: Evidence }
 export type Verdict = { tier: VerdictTier; checks: Check[] }
 
 export type VerdictContext = { region: CountryCode }
+
+/** Замкнутый список — источник истины и для i18n, и для тестов паритета. */
+export const CHECK_IDS = [
+  'copyright-expired',
+  'playable-source',
+  'video-license',
+  'audio-license',
+  'silent',
+  'pd-in-region',
+  'mature-risk',
+] as const satisfies readonly CheckId[]
