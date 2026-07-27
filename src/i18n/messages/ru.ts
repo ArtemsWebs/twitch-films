@@ -72,6 +72,8 @@ export const ru: Record<MessageKey, string> = {
     'В начале 2022 года несколько стримеров, включая Pokimane и xQc, удалили многолетние VOD\'ы и клипы, опасаясь ретроактивных DMCA-претензий за reaction-контент.',
   'incident.watch-parties-discontinued-2024':
     '2 апреля 2024 года Twitch отключил функцию Prime Video Watch Parties — один из немногих встроенных легальных способов совместного просмотра лицензированного стримингового контента на платформе.',
+  'incident.leonesan-conjuring-ban':
+    '10 июля 2021 года стримерша LeoneSan получила бан на Twitch, по сообщению паблика — на 2 дня, за просмотр фильма «Заклятие» кинокомпании Warner Bros. Источник — агрегатор, а не издание, поэтому длительность бана независимо не подтверждена.',
   'incident.guacamolemolly-san-andreas-ban':
     '19 июля 2024 года стример GUACAMOLEMOLLY получил бан на Twitch на 48 часов за просмотр фильма «Разлом Сан-Андреас». Дистрибьютор фильма — Warner Bros. Pictures.',
   'incident.by-owl-conjuring-ban':

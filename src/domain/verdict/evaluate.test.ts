@@ -19,6 +19,7 @@ function filmIncident(over: Partial<Incident> = {}): Incident {
     date: '2022-01-01',
     summaryId: 'incident.test',
     sourceUrl: 'https://example.invalid/source',
+    sourceKind: 'news-outlet',
     ...over,
   }
 }

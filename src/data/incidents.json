@@ -1,11 +1,21 @@
 [
   {
+    "id": "leonesan-conjuring-ban-2021",
+    "scope": { "kind": "film", "imdbId": "tt1457767" },
+    "what": "channel-ban",
+    "date": "2021-07-10",
+    "summaryId": "incident.leonesan-conjuring-ban",
+    "sourceUrl": "https://vk.com/wall-182864292_632394",
+    "sourceKind": "aggregator"
+  },
+  {
     "id": "pokimane-avatar-watchparty-ban-2022",
     "scope": { "kind": "franchise", "name": "Avatar: The Last Airbender" },
     "what": "channel-ban",
     "date": "2022-01-07",
     "summaryId": "incident.pokimane-avatar-watchparty-ban",
-    "sourceUrl": "https://sportskeeda.com/esports/pokimane-banned-twitch-streaming-avatar-fans-react"
+    "sourceUrl": "https://sportskeeda.com/esports/pokimane-banned-twitch-streaming-avatar-fans-react",
+    "sourceKind": "news-outlet"
   },
   {
     "id": "2022-reaction-meta-vod-purge",
@@ -13,7 +23,8 @@
     "what": "vod-purge",
     "date": "2022-01-01",
     "summaryId": "incident.2022-vod-purge",
-    "sourceUrl": "https://www.sportskeeda.com/pop-culture/pokimane-xqc-among-several-twitch-streamers-forced-delete-years-videos-fears-getting-dmca-banned"
+    "sourceUrl": "https://www.sportskeeda.com/pop-culture/pokimane-xqc-among-several-twitch-streamers-forced-delete-years-videos-fears-getting-dmca-banned",
+    "sourceKind": "news-outlet"
   },
   {
     "id": "guacamolemolly-san-andreas-ban-2024",
@@ -21,15 +32,8 @@
     "what": "channel-ban",
     "date": "2024-07-19",
     "summaryId": "incident.guacamolemolly-san-andreas-ban",
-    "sourceUrl": "https://www.cybersport.ru/tags/other/idite-so-svoimi-filmami-guacamolemolly-zabanili-na-twitch"
-  },
-  {
-    "id": "by-owl-conjuring-ban-2025",
-    "scope": { "kind": "film", "imdbId": "tt1457767" },
-    "what": "channel-ban",
-    "date": "2025-11-01",
-    "summaryId": "incident.by-owl-conjuring-ban",
-    "sourceUrl": "https://www.cybersport.ru/tags/strimery/by-owl-poluchila-dvukhdnevnyi-ban-na-twitch"
+    "sourceUrl": "https://www.cybersport.ru/tags/other/idite-so-svoimi-filmami-guacamolemolly-zabanili-na-twitch",
+    "sourceKind": "news-outlet"
   },
   {
     "id": "twitch-prime-watch-parties-discontinued-2024",
@@ -37,6 +41,16 @@
     "what": "takedown-wave",
     "date": "2024-04-02",
     "summaryId": "incident.watch-parties-discontinued-2024",
-    "sourceUrl": "https://www.engadget.com/twitch-is-ending-its-pandemic-era-prime-video-watch-parties-110004438.html"
+    "sourceUrl": "https://www.engadget.com/twitch-is-ending-its-pandemic-era-prime-video-watch-parties-110004438.html",
+    "sourceKind": "platform"
+  },
+  {
+    "id": "by-owl-conjuring-ban-2025",
+    "scope": { "kind": "film", "imdbId": "tt1457767" },
+    "what": "channel-ban",
+    "date": "2025-11-01",
+    "summaryId": "incident.by-owl-conjuring-ban",
+    "sourceUrl": "https://www.cybersport.ru/tags/strimery/by-owl-poluchila-dvukhdnevnyi-ban-na-twitch",
+    "sourceKind": "news-outlet"
   }
 ]

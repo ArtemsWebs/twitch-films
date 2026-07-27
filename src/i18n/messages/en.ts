@@ -69,6 +69,8 @@ export const en = {
     'In early 2022, several streamers, including Pokimane and xQc, deleted years of VODs and clips over fears of retroactive DMCA claims for reaction content.',
   'incident.watch-parties-discontinued-2024':
     'On April 2, 2024, Twitch discontinued its Prime Video Watch Parties feature, removing one of the few built-in ways to legally co-watch licensed streaming content on the platform.',
+  'incident.leonesan-conjuring-ban':
+    'On July 10, 2021, streamer LeoneSan received a reported two-day Twitch ban for watching "The Conjuring", a Warner Bros. film. Reported by a fan aggregator rather than a news outlet, so the ban length is not independently confirmed.',
   'incident.guacamolemolly-san-andreas-ban':
     'On July 19, 2024, streamer GUACAMOLEMOLLY received a 48-hour Twitch ban for watching "San Andreas" on stream. The film is distributed by Warner Bros. Pictures.',
   'incident.by-owl-conjuring-ban':
