@@ -1,0 +1,14 @@
+{
+  "id": 653,
+  "title": "Nosferatu",
+  "original_title": "Nosferatu, eine Symphonie des Grauens",
+  "overview": "Vampire Count Orlok expresses interest in a new residence.",
+  "poster_path": "/lVaJEBrJKDF8MSKO7pKfPmZFbEG.jpg",
+  "runtime": 94,
+  "vote_average": 7.8,
+  "vote_count": 3200,
+  "popularity": 24.5,
+  "adult": false,
+  "original_language": "de",
+  "genres": [{ "id": 27, "name": "Horror" }, { "id": 14, "name": "Fantasy" }]
+}
