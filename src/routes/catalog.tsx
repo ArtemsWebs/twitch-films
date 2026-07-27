@@ -1,0 +1,78 @@
+import { useQuery } from '@tanstack/react-query'
+import { createRoute, useNavigate } from '@tanstack/react-router'
+import { useMemo, useState } from 'react'
+import { applyFilters, sortEntries } from '@/domain/filters/apply'
+import type { SortKey } from '@/domain/filters/types'
+import { fetchCatalogIndex } from '@/data/catalog/client'
+import { useI18n } from '@/i18n/I18nProvider'
+import { CatalogGrid } from '@/ui/features/catalog/CatalogGrid'
+import { FilterBar } from '@/ui/features/catalog/FilterBar'
+import {
+  filtersToSearch,
+  searchToFilters,
+  validateSearch,
+  type CatalogSearch,
+} from '@/ui/features/catalog/searchParams'
+import { rootRoute } from './root'
+
+function CatalogPage() {
+  const { t } = useI18n()
+  const navigate = useNavigate({ from: catalogRoute.id })
+  const search = catalogRoute.useSearch()
+  const [sort, setSort] = useState<SortKey>('rating')
+
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ['catalog'],
+    queryFn: fetchCatalogIndex,
+    staleTime: Infinity, // каталог меняется только при ре-билде
+  })
+
+  const filters = useMemo(() => searchToFilters(search), [search])
+
+  const visible = useMemo(() => {
+    if (!data) return []
+    return sortEntries(applyFilters(data.entries, filters), sort, 'desc')
+  }, [data, filters, sort])
+
+  if (isPending) return <p className="py-16 text-center text-sm text-txt-3">…</p>
+
+  if (isError) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-sm text-txt-2">{t('error.catalog')}</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="mt-3 rounded bg-brand px-4 py-2 text-xs font-semibold text-white"
+        >
+          {t('error.retry')}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <p className="mt-1 text-[11px] text-txt-3">
+        {t('app.tagline', { total: data.total, safe: data.byTier['public-domain'] })}
+      </p>
+      <div className="my-4">
+        <FilterBar
+          filters={filters}
+          onChange={(next) => navigate({ search: filtersToSearch(next) as CatalogSearch })}
+          sort={sort}
+          onSortChange={setSort}
+          genres={data.genres}
+        />
+      </div>
+      <CatalogGrid entries={visible} />
+    </>
+  )
+}
+
+export const catalogRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  validateSearch,
+  component: CatalogPage,
+})
