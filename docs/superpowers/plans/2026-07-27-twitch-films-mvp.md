@@ -197,7 +197,7 @@ git commit -m "chore: каркас проекта на Vite + React + TS + Tailw
 - Create: `src/domain/verdict/types.ts`
 - Create: `src/domain/verdict/rules.ts`
 - Test: `src/domain/verdict/rules.test.ts`
-- Create: `src/domain/verdict/fixtures.ts`
+- Create: `src/testing/factories.ts`
 
 - [ ] **Step 1: Создать типы домена**
 
@@ -289,10 +289,12 @@ export type VerdictContext = { region: CountryCode }
 
 - [ ] **Step 3: Создать фикстуру-конструктор для тестов**
 
-`src/domain/verdict/fixtures.ts`:
+Живёт в `src/testing/`, а не в `src/domain/` — тестовый хелпер не должен лежать в продакшн-пути, откуда его может случайно импортировать рабочий код.
+
+`src/testing/factories.ts`:
 
 ```ts
-import type { FilmFacts } from '../film/types'
+import type { FilmFacts } from '@/domain/film/types'
 
 /** Базовый фильм: PD подтверждён, есть источник с PD-лицензией, немой.
  *  Это заведомо зелёный фильм. Тесты меняют по одному полю. */
@@ -334,7 +336,7 @@ export function makeFacts(over: Partial<FilmFacts> = {}): FilmFacts {
 ```ts
 import { describe, expect, it } from 'vitest'
 import { copyrightExpired } from './rules'
-import { makeFacts } from './fixtures'
+import { makeFacts } from '@/testing/factories'
 
 describe('copyrightExpired', () => {
   it('проходит, когда Wikidata говорит public-domain', () => {
@@ -442,9 +444,36 @@ git commit -m "feat(domain): типы предметной области и п�
 
 - [ ] **Step 1: Дописать падающие тесты на все шесть правил**
 
-Добавить в `src/domain/verdict/rules.test.ts` (импорт наверху расширить до `{ copyrightExpired, hasPlayableSource, videoLicenseExplicit, audioLicenseKnown, silent, pdInRegion, matureRisk }`):
+Добавить в `src/domain/verdict/rules.test.ts` (импорт наверху расширить до `{ copyrightExpired, hasPlayableSource, videoLicenseExplicit, audioLicenseKnown, silent, pdInRegion, matureRisk, isPublicDomainLicense, PD_LICENSES }`):
 
 ```ts
+describe('isPublicDomainLicense', () => {
+  it('принимает Public Domain Mark 1.0 и CC0', () => {
+    expect(isPublicDomainLicense('pd-mark-1.0')).toBe(true)
+    expect(isPublicDomainLicense('cc0')).toBe(true)
+  })
+
+  it('отвергает несвободные и требующие атрибуции лицензии', () => {
+    expect(isPublicDomainLicense('cc-by')).toBe(false)
+    expect(isPublicDomainLicense('cc-by-sa')).toBe(false)
+    expect(isPublicDomainLicense('other')).toBe(false)
+  })
+
+  // Предикат тестируется напрямую именно из-за этих двух случаев: внутри правил
+  // они неотличимы от «лицензии нет в списке», и регрессия прошла бы незамеченной.
+  it('отвергает явное unknown', () => {
+    expect(isPublicDomainLicense('unknown')).toBe(false)
+  })
+
+  it('отвергает отсутствующую лицензию', () => {
+    expect(isPublicDomainLicense(undefined)).toBe(false)
+  })
+
+  it('PD_LICENSES не содержит unknown — на этом инварианте держится весь аудиопуть', () => {
+    expect(PD_LICENSES).not.toContain('unknown')
+  })
+})
+
 describe('hasPlayableSource', () => {
   it('проходит, когда есть источник для просмотра', () => {
     expect(hasPlayableSource(makeFacts()).status).toBe('pass')
@@ -625,10 +654,22 @@ import type { CountryCode, FilmFacts, LicenseId, WatchSource } from '../film/typ
 import type { Check, VerdictContext } from './types'
 
 /** Лицензии, при которых показ безопасен без дополнительных условий. */
-const PD_LICENSES: readonly LicenseId[] = ['pd-mark-1.0', 'cc0']
+export const PD_LICENSES: readonly LicenseId[] = ['pd-mark-1.0', 'cc0']
 
 /** Жанры, которые на Twitch требуют метку Mature Content. */
 const MATURE_GENRES: readonly string[] = ['horror', 'thriller', 'war', 'crime']
+
+/** Единственное место, где решается «эта лицензия безопасна».
+ *  Явное отсечение 'unknown' — defence in depth: PD_LICENSES его и так не
+ *  содержит, но если список когда-нибудь расширят, ложное «безопасно» на
+ *  звуковом фильме означает реальный бан живого человека. Предикат экспортируется
+ *  и тестируется напрямую, иначе этот путь покрыт только системой типов. */
+export function isPublicDomainLicense(
+  license: LicenseId | 'unknown' | undefined,
+): boolean {
+  if (license === undefined || license === 'unknown') return false
+  return PD_LICENSES.includes(license)
+}
 
 function playable(f: FilmFacts): WatchSource[] {
   return f.sources.filter((s) => s.kind !== 'provider')
@@ -649,7 +690,7 @@ export function hasPlayableSource(f: FilmFacts): Check {
 export function videoLicenseExplicit(f: FilmFacts): Check {
   const id = 'video-license' as const
   const sources = playable(f)
-  const ok = sources.find((s) => s.videoLicense && PD_LICENSES.includes(s.videoLicense))
+  const ok = sources.find((s) => isPublicDomainLicense(s.videoLicense))
   if (ok) return { id, status: 'pass', evidence: sourceEvidence(ok) }
   const stated = sources.find((s) => s.videoLicense)
   if (stated) return { id, status: 'fail', evidence: sourceEvidence(stated) }
@@ -659,9 +700,7 @@ export function videoLicenseExplicit(f: FilmFacts): Check {
 export function audioLicenseKnown(f: FilmFacts): Check {
   const id = 'audio-license' as const
   const sources = playable(f)
-  const ok = sources.find(
-    (s) => s.audioLicense && s.audioLicense !== 'unknown' && PD_LICENSES.includes(s.audioLicense),
-  )
+  const ok = sources.find((s) => isPublicDomainLicense(s.audioLicense))
   if (ok) return { id, status: 'pass', evidence: sourceEvidence(ok) }
   const restored = sources.find((s) => s.hasRestoredScore)
   if (restored) return { id, status: 'fail', evidence: sourceEvidence(restored) }
@@ -692,7 +731,7 @@ export function matureRisk(f: FilmFacts): Check {
 npx vitest run src/domain/verdict/rules.test.ts
 ```
 
-Ожидаемо: PASS, 22 теста.
+Ожидаемо: все тесты правил зелёные. Точное число не сверяй с этим документом — источник истины это код тестов выше.
 
 - [ ] **Step 5: Коммит**
 
@@ -718,7 +757,7 @@ git commit -m "feat(domain): остальные шесть правил верд
 ```ts
 import { describe, expect, it } from 'vitest'
 import { evaluateVerdict } from './evaluate'
-import { makeFacts } from './fixtures'
+import { makeFacts } from '@/testing/factories'
 
 const US = { region: 'US' }
 
@@ -877,7 +916,7 @@ export function evaluateVerdict(f: FilmFacts, ctx: VerdictContext): Verdict {
 npx vitest run src/domain/verdict
 ```
 
-Ожидаемо: PASS, 33 теста (22 из `rules.test.ts` + 11 из `evaluate.test.ts`).
+Ожидаемо: все тесты в `src/domain/verdict` зелёные — и правила, и композиция.
 
 - [ ] **Step 5: Коммит**
 
@@ -1213,7 +1252,7 @@ export function sortEntries(
 npx vitest run src/domain
 ```
 
-Ожидаемо: PASS, 52 теста.
+Ожидаемо: все тесты в `src/domain` зелёные.
 
 - [ ] **Step 7: Коммит**
 
@@ -1477,7 +1516,7 @@ export function storeLocale(locale: Locale): void {
 npx vitest run src/i18n
 ```
 
-Ожидаемо: PASS, 12 тестов.
+Ожидаемо: все тесты локали зелёные.
 
 - [ ] **Step 6: Коммит**
 
@@ -1778,7 +1817,7 @@ export const CHECK_IDS = [
 npx vitest run src/i18n
 ```
 
-Ожидаемо: PASS, 18 тестов.
+Ожидаемо: все тесты в `src/i18n` зелёные.
 
 - [ ] **Step 7: Коммит**
 
@@ -2128,7 +2167,7 @@ export async function loadWikidataFilms(): Promise<WikidataFilm[]> {
 npx vitest run scripts/ingest/sources/wikidata.test.ts
 ```
 
-Ожидаемо: PASS, 10 тестов.
+Ожидаемо: все тесты Wikidata-источника зелёные.
 
 - [ ] **Step 7: Проверить источник на живом API**
 
@@ -2436,7 +2475,7 @@ export async function loadArchiveItems(
 npx vitest run scripts/ingest/sources/archive.test.ts
 ```
 
-Ожидаемо: PASS, 14 тестов.
+Ожидаемо: все тесты Internet-Archive-источника зелёные.
 
 - [ ] **Step 6: Коммит**
 
@@ -4776,7 +4815,7 @@ export function CatalogGrid({
 npx vitest run && npm run build
 ```
 
-Ожидаемо: оба проекта зелёные — 89 доменных тестов и 6 UI-тестов, сборка проходит.
+Ожидаемо: оба проекта — `domain` и `ui` — зелёные, сборка проходит.
 
 - [ ] **Step 10: Коммит**
 
