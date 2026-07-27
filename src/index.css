@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+@theme {
+  /* Поверхности и текст — палитра Twitch */
+  --color-bg: #0e0e10;
+  --color-surface: #18181b;
+  --color-surface-2: #1f1f23;
+  --color-line: #2a2a30;
+  --color-txt: #efeff1;
+  --color-txt-2: #adadb8;
+  --color-txt-3: #6e6e78;
+
+  /* Бренд и интерактив. НИКОГДА не используется для вердикта:
+     активный фильтр, ссылка, ховер, фокус — и больше ничего. */
+  --color-brand: #9147ff;
+  --color-brand-light: #bf94ff;
+  --color-brand-dark: #772ce8;
+
+  /* Вердикт — пять уровней (спека, раздел 2.4). НИКОГДА не используется
+     ни для чего интерактивного. Каждый цвет закреплён ровно за одним тиром:
+     - verdict-pd — единственный зелёный, потому что это единственный тир,
+       где «безопасно» проверяемо;
+     - verdict-neutral — нарочно НЕ зелёный и НЕ жёлтый. no-bans-recorded
+       означает «копирайт активен, банов не нашли», а не «можно» — цвет
+       обязан быть нейтральным, чтобы это не читалось как разрешение;
+     - verdict-check / verdict-risk / verdict-blocked размечают нарастающий
+       риск и визуально отличаются и друг от друга, и от зелёного/нейтрального. */
+  --color-verdict-pd: #2dd66f;
+  --color-verdict-check: #ffb800;
+  --color-verdict-neutral: #8b93a1;
+  --color-verdict-risk: #ff7a3d;
+  --color-verdict-blocked: #eb0400;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-txt);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
