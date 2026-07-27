@@ -28,7 +28,6 @@ export const en = {
   'sort.rating': 'Rating',
   'sort.year': 'Year',
   'sort.runtime': 'Runtime',
-  'sort.popularity': 'Popularity',
 
   'density.normal': 'Normal',
   'density.compact': 'Compact',
@@ -70,6 +69,10 @@ export const en = {
     'In early 2022, several streamers, including Pokimane and xQc, deleted years of VODs and clips over fears of retroactive DMCA claims for reaction content.',
   'incident.watch-parties-discontinued-2024':
     'On April 2, 2024, Twitch discontinued its Prime Video Watch Parties feature, removing one of the few built-in ways to legally co-watch licensed streaming content on the platform.',
+  'incident.guacamolemolly-san-andreas-ban':
+    'On July 19, 2024, streamer GUACAMOLEMOLLY received a 48-hour Twitch ban for watching "San Andreas" on stream. The film is distributed by Warner Bros. Pictures.',
+  'incident.by-owl-conjuring-ban':
+    'On November 1, 2025, streamer by_Owl received a two-day Twitch ban for copyright infringement while watching "The Conjuring", a Warner Bros. film. It was her eighth ban.',
 
   'evidence.wikidata': 'Wikidata',
   'evidence.source.internet-archive': 'Internet Archive',

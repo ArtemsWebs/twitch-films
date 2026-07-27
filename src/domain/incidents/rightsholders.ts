@@ -7,7 +7,11 @@ export type AggressiveRightsholder = {
   id: string
   name: string
   aliases: string[]
-  sourceUrl: string
+  /** Ссылки на задокументированные случаи. Массив, а не одна ссылка, потому что
+   *  утверждение «компания систематически банит» — это утверждение о паттерне,
+   *  а один случай паттерна не образует. Чем длиннее список, тем сильнее
+   *  основание; количество видно прямо в данных и не требует доверия к нам. */
+  sourceUrls: string[]
 }
 
 /**
@@ -16,8 +20,17 @@ export type AggressiveRightsholder = {
  *
  * Из исходного списка кандидатов (Netflix, Disney, Warner Bros./HBO Max,
  * NBCUniversal, Paramount/Nickelodeon, Sony Pictures, Crunchyroll/Funimation,
- * Toei Animation) в этот список попали только два — остальные шесть отброшены
- * за неимением источника именно про Twitch. Подробности см. в отчёте задачи.
+ * Toei Animation) сначала прошли двое. Warner Bros. был отброшен как
+ * неподтверждённый, а затем возвращён: подтверждение нашлось в русскоязычной
+ * прессе, куда англоязычный поиск не дотягивался. Это указывает на смещение
+ * метода, а не на отсутствие случаев — при дальнейшем наполнении базы
+ * русскоязычные источники нужно обходить наравне с английскими.
+ *
+ * Отдельно отброшены и возвращению не подлежат:
+ *  - Netflix — дело с «Avatar» подавала Nickelodeon/ViacomCBS, атрибуция Netflix
+ *    ошибочна и широко растиражирована;
+ *  - Crunchyroll/Funimation — единственный известный случай (бан Disguised Toast
+ *    за «Death Note») оказался постановкой, в чём он сам признался.
  */
 export const AGGRESSIVE_RIGHTSHOLDERS: AggressiveRightsholder[] = [
   {
@@ -40,8 +53,34 @@ export const AGGRESSIVE_RIGHTSHOLDERS: AggressiveRightsholder[] = [
     ],
     // Froste получил DMCA-страйк от Disney и 48-часовой бан за просмотр
     // Marvel «Black Panther» в эфире, 9 августа 2021.
-    sourceUrl:
+    sourceUrls: [
       'https://www.dexerto.com/entertainment/froste-banned-on-twitch-after-disney-dmca-strike-during-subathon-1628185/',
+    ],
+  },
+  {
+    id: 'warner-bros',
+    name: 'Warner Bros.',
+    aliases: [
+      'Warner Bros',
+      'Warner Bros. Pictures',
+      'Warner Bros. Entertainment',
+      'Warner Bros. Discovery',
+      'WarnerMedia',
+      'Warner Brothers',
+      'New Line Cinema',
+      'HBO',
+      'HBO Max',
+      'Castle Rock Entertainment',
+    ],
+    // Два независимых случая, в обоих правообладатель назван прямо:
+    //  - GUACAMOLEMOLLY, бан 48 часов 19.07.2024 за «Разлом Сан-Андреас»,
+    //    «дистрибьютором которого является Warner Bros. Pictures»;
+    //  - by_Owl, бан на 2 дня 01.11.2025 за «Заклятие» — «от кинокомпании
+    //    Warner Bros., за картины которой часто банят на Twitch».
+    sourceUrls: [
+      'https://www.cybersport.ru/tags/other/idite-so-svoimi-filmami-guacamolemolly-zabanili-na-twitch',
+      'https://www.cybersport.ru/tags/strimery/by-owl-poluchila-dvukhdnevnyi-ban-na-twitch',
+    ],
   },
   {
     id: 'paramount',
@@ -58,7 +97,9 @@ export const AGGRESSIVE_RIGHTSHOLDERS: AggressiveRightsholder[] = [
     // Pokimane получила бан за 10-часовой Watch Party «Avatar: The Last
     // Airbender» — претензию подала Nickelodeon (тогда ViacomCBS, ныне
     // Paramount), 7 января 2022.
-    sourceUrl: 'https://sportskeeda.com/esports/pokimane-banned-twitch-streaming-avatar-fans-react',
+    sourceUrls: [
+      'https://sportskeeda.com/esports/pokimane-banned-twitch-streaming-avatar-fans-react',
+    ],
   },
 ]
 

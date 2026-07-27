@@ -7,14 +7,13 @@ import {
   normalizeCompanyName,
 } from './rightsholders'
 
-// Проверяем сам алгоритм нормализации на примерах из work order — независимо
-// от того, что в боевой AGGRESSIVE_RIGHTSHOLDERS сейчас нет Warner Bros
-// (нет источника именно про Twitch, см. отчёт задачи).
+// Фикстура для проверки самого алгоритма нормализации — намеренно отдельная
+// от боевого списка, чтобы тест алгоритма не ломался при правках данных.
 const WARNER_TEST_ENTRY: AggressiveRightsholder = {
   id: 'warner-bros-test-fixture',
   name: 'Warner Bros.',
   aliases: ['Warner Bros. Pictures', 'Warner Bros. Entertainment Inc.', 'WarnerMedia'],
-  sourceUrl: 'https://example.invalid/test-fixture-not-a-real-source',
+  sourceUrls: ['https://example.invalid/test-fixture-not-a-real-source'],
 }
 
 describe('normalizeCompanyName', () => {
@@ -55,10 +54,19 @@ describe('matchesRightsholder', () => {
 })
 
 describe('AGGRESSIVE_RIGHTSHOLDERS (боевой список)', () => {
-  it('каждая запись имеет непустой sourceUrl', () => {
+  it('каждая запись имеет хотя бы один валидный источник', () => {
     for (const rh of AGGRESSIVE_RIGHTSHOLDERS) {
-      expect(rh.sourceUrl, `${rh.id} без источника`).toMatch(/^https?:\/\//)
+      expect(rh.sourceUrls.length, `${rh.id} без источника`).toBeGreaterThan(0)
+      for (const url of rh.sourceUrls) {
+        expect(url, `${rh.id}: невалидный источник`).toMatch(/^https?:\/\//)
+      }
     }
+  })
+
+  it('распознаёт варианты имени Warner Bros — подтверждён двумя случаями', () => {
+    expect(isAggressiveRightsholder(['Warner Bros. Pictures'])).toBe(true)
+    expect(isAggressiveRightsholder(['Warner Bros. Entertainment Inc.'])).toBe(true)
+    expect(isAggressiveRightsholder(['New Line Cinema'])).toBe(true)
   })
 
   it('распознаёт варианты имени Disney, встречающиеся в источниках данных', () => {

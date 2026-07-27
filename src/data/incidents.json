@@ -16,6 +16,22 @@
     "sourceUrl": "https://www.sportskeeda.com/pop-culture/pokimane-xqc-among-several-twitch-streamers-forced-delete-years-videos-fears-getting-dmca-banned"
   },
   {
+    "id": "guacamolemolly-san-andreas-ban-2024",
+    "scope": { "kind": "film", "imdbId": "tt2126355" },
+    "what": "channel-ban",
+    "date": "2024-07-19",
+    "summaryId": "incident.guacamolemolly-san-andreas-ban",
+    "sourceUrl": "https://www.cybersport.ru/tags/other/idite-so-svoimi-filmami-guacamolemolly-zabanili-na-twitch"
+  },
+  {
+    "id": "by-owl-conjuring-ban-2025",
+    "scope": { "kind": "film", "imdbId": "tt1457767" },
+    "what": "channel-ban",
+    "date": "2025-11-01",
+    "summaryId": "incident.by-owl-conjuring-ban",
+    "sourceUrl": "https://www.cybersport.ru/tags/strimery/by-owl-poluchila-dvukhdnevnyi-ban-na-twitch"
+  },
+  {
     "id": "twitch-prime-watch-parties-discontinued-2024",
     "scope": { "kind": "rightsholder", "name": "Amazon Prime Video" },
     "what": "takedown-wave",
