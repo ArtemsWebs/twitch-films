@@ -1,0 +1,30 @@
+{
+  "created": 1785000000,
+  "dir": "/7/items/CandlelightInAlgeria",
+  "files": [
+    {
+      "name": "CandlelightInAlgeria.mp4",
+      "source": "original",
+      "format": "MPEG4",
+      "length": "4888.78",
+      "height": "480",
+      "width": "640",
+      "size": "842018530"
+    },
+    { "name": "CandlelightInAlgeria.gif", "source": "derivative", "format": "Animated GIF", "size": "260000" }
+  ],
+  "files_count": 93,
+  "is_dark": false,
+  "item_size": 900000000,
+  "metadata": {
+    "mediatype": "movies",
+    "collection": ["feature_films_picfixer", "feature_films", "moviesandfilms"],
+    "title": "Candlelight in Algeria.",
+    "runtime": "1:21:29",
+    "sound": "sound",
+    "color": "black and white",
+    "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "identifier": "CandlelightInAlgeria"
+  },
+  "server": "ia800107.us.archive.org"
+}
