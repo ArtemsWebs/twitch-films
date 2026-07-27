@@ -30,8 +30,10 @@ describe('словари', () => {
 
 describe('translate', () => {
   it('переводит по языку', () => {
-    expect(translate('ru', 'tier.green')).toBe('Безопасно')
-    expect(translate('en', 'tier.green')).toBe('Safe')
+    expect(translate('ru', 'tier.public-domain')).toBe('Public domain')
+    expect(translate('en', 'tier.public-domain')).toBe('Public domain')
+    expect(translate('ru', 'tier.needs-check')).toBe('Требует проверки')
+    expect(translate('en', 'tier.needs-check')).toBe('Needs check')
   })
 
   it('подставляет параметры', () => {

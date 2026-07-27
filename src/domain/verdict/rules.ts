@@ -71,7 +71,7 @@ export function silent(f: FilmFacts): Check {
   return { id: 'silent', status: f.isSilent ? 'pass' : 'fail' }
 }
 
-export function pdInRegion(f: FilmFacts, ctx: VerdictContext): Check {
+export function pdInRegion(f: FilmFacts, ctx: Pick<VerdictContext, 'region'>): Check {
   const id = 'pd-in-region' as const
   const regions: CountryCode[] = f.copyright.publicDomainIn
   if (regions.includes(ctx.region)) return { id, status: 'pass' }
@@ -82,4 +82,11 @@ export function pdInRegion(f: FilmFacts, ctx: VerdictContext): Check {
 export function matureRisk(f: FilmFacts): Check {
   const risky = f.genres.some((g) => MATURE_GENRES.includes(g))
   return { id: 'mature-risk', status: risky ? 'fail' : 'pass' }
+}
+
+/** Копирайт США — 95 лет с публикации. undefined, когда год публикации
+ *  неизвестен: лучше промолчать, чем показать выдуманный год. */
+export function copyrightExpiryYear(f: FilmFacts): number | undefined {
+  const { publishedYear } = f.copyright
+  return publishedYear === undefined ? undefined : publishedYear + 95
 }

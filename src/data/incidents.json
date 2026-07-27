@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pokimane-avatar-watchparty-ban-2022",
+    "scope": { "kind": "franchise", "name": "Avatar: The Last Airbender" },
+    "what": "channel-ban",
+    "date": "2022-01-07",
+    "summaryId": "incident.pokimane-avatar-watchparty-ban",
+    "sourceUrl": "https://sportskeeda.com/esports/pokimane-banned-twitch-streaming-avatar-fans-react"
+  },
+  {
+    "id": "2022-reaction-meta-vod-purge",
+    "scope": { "kind": "rightsholder", "name": "Various rightsholders" },
+    "what": "vod-purge",
+    "date": "2022-01-01",
+    "summaryId": "incident.2022-vod-purge",
+    "sourceUrl": "https://www.sportskeeda.com/pop-culture/pokimane-xqc-among-several-twitch-streamers-forced-delete-years-videos-fears-getting-dmca-banned"
+  },
+  {
+    "id": "twitch-prime-watch-parties-discontinued-2024",
+    "scope": { "kind": "rightsholder", "name": "Amazon Prime Video" },
+    "what": "takedown-wave",
+    "date": "2024-04-02",
+    "summaryId": "incident.watch-parties-discontinued-2024",
+    "sourceUrl": "https://www.engadget.com/twitch-is-ending-its-pandemic-era-prime-video-watch-parties-110004438.html"
+  }
+]

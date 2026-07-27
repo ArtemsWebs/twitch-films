@@ -52,7 +52,7 @@ function tmdb(over: Partial<TmdbMovie> = {}): TmdbMovie {
 describe('assembleFilm', () => {
   it('собирает факты из трёх источников и считает вердикт', () => {
     const film = assembleFilm(wd(), new Map([['nosferatu', ia()]]), tmdb(), tmdb())
-    expect(film.verdict.tier).toBe('green')
+    expect(film.verdict.tier).toBe('public-domain')
     expect(film.id).toBe('Q41400')
   })
 
@@ -110,7 +110,7 @@ describe('assembleFilm', () => {
   it('не создаёт источник для недоступного элемента Internet Archive', () => {
     const film = assembleFilm(wd(), new Map(), tmdb(), tmdb())
     expect(film.sources).toHaveLength(0)
-    expect(film.verdict.tier).toBe('yellow')
+    expect(film.verdict.tier).toBe('needs-check')
   })
 
   it('создаёт источники Commons и YouTube с правильными URL', () => {

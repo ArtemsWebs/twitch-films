@@ -97,5 +97,10 @@ export function assembleFilm(
     sources,
   }
 
-  return { ...facts, verdict: evaluateVerdict(facts, { region: VERDICT_REGION }) }
+  // Каталог по построению содержит только PD-фильмы (wikidataStatus зафиксирован
+  // выше как 'public-domain'), поэтому composition в evaluateVerdict никогда не
+  // доходит до ветки, где используются incidents/isAggressiveRightsholder — она
+  // актуальна только для будущего режима «проверь любой фильм» (не в этой задаче).
+  const ctx = { region: VERDICT_REGION, incidents: [], isAggressiveRightsholder: false }
+  return { ...facts, verdict: evaluateVerdict(facts, ctx) }
 }

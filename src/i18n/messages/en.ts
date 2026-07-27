@@ -4,9 +4,13 @@ export const en = {
   'app.disclaimer':
     'This is a verification aid, not legal advice. The final decision and responsibility for your stream remain yours.',
 
-  'tier.green': 'Safe',
-  'tier.yellow': 'Check audio',
-  'tier.red': 'Not allowed',
+  'tier.public-domain': 'Public domain',
+  'tier.needs-check': 'Needs check',
+  'tier.no-bans-recorded': 'Copyright active until {year}. No bans recorded',
+  'tier.no-bans-recorded.caveat':
+    'No recorded bans is a fact about our database, not about this film. Enforcement is delayed and selective — see "Why this verdict" for details.',
+  'tier.risk': 'Incidents recorded for this franchise or rightsholder',
+  'tier.blocked': 'Copyright active until {year}',
 
   'filter.tier': 'Verdict',
   'filter.sound': 'Sound',
@@ -59,6 +63,13 @@ export const en = {
   'check.mature-risk.pass': 'No Mature Content label needed.',
   'check.mature-risk.fail':
     'Set the Mature Content label in your stream settings. This is not a copyright issue, but it is still a ban risk.',
+
+  'incident.pokimane-avatar-watchparty-ban':
+    'On January 7, 2022, streamer Pokimane was banned from Twitch mid-way through a roughly 10-hour Watch Party of "Avatar: The Last Airbender" after a DMCA claim from the rightsholder.',
+  'incident.2022-vod-purge':
+    'In early 2022, several streamers, including Pokimane and xQc, deleted years of VODs and clips over fears of retroactive DMCA claims for reaction content.',
+  'incident.watch-parties-discontinued-2024':
+    'On April 2, 2024, Twitch discontinued its Prime Video Watch Parties feature, removing one of the few built-in ways to legally co-watch licensed streaming content on the platform.',
 
   'evidence.wikidata': 'Wikidata',
   'evidence.source.internet-archive': 'Internet Archive',

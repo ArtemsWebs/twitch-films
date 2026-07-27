@@ -2,6 +2,7 @@ import type { FilmFacts } from '../film/types'
 import {
   audioLicenseKnown,
   copyrightExpired,
+  copyrightExpiryYear,
   hasPlayableSource,
   matureRisk,
   pdInRegion,
@@ -23,19 +24,36 @@ export function evaluateVerdict(f: FilmFacts, ctx: VerdictContext): Verdict {
 
   const status = (id: CheckId) => checks.find((c) => c.id === id)!.status
 
-  // Красный — единственный тир, который выносится по провалу.
-  if (status('copyright-expired') === 'fail') return { tier: 'red', checks }
-
   // Звук безопасен либо потому что его нет, либо потому что лицензия явно PD.
   const audioSafe = status('silent') === 'pass' || status('audio-license') === 'pass'
 
-  // Зелёный требует явного pass по всем условиям. unknown зелёного не даёт —
-  // цена ложного «безопасно» несопоставима с ценой лишнего «проверь».
-  const isGreen =
-    status('copyright-expired') === 'pass' &&
-    status('playable-source') === 'pass' &&
-    status('video-license') === 'pass' &&
-    audioSafe
+  if (status('copyright-expired') === 'pass') {
+    // public-domain требует явного pass по всем условиям. unknown его не даёт —
+    // цена ложного «безопасно» несопоставима с ценой лишнего «проверь».
+    const isPublicDomain =
+      status('playable-source') === 'pass' &&
+      status('video-license') === 'pass' &&
+      audioSafe
 
-  return { tier: isGreen ? 'green' : 'yellow', checks }
+    return { tier: isPublicDomain ? 'public-domain' : 'needs-check', checks }
+  }
+
+  // Копирайт активен ЛИБО статус неизвестен ('fail' или 'unknown' — оба сюда).
+  // ГЛАВНОЕ ПРАВИЛО БЕЗОПАСНОСТИ: unknown никогда не попадает в ветку выше,
+  // поэтому 'public-domain' на нём невозможен в принципе — а не просто маловероятен.
+  const copyrightExpiresYear = copyrightExpiryYear(f)
+  const hasFilmIncident = ctx.incidents.some((i) => i.scope.kind === 'film')
+
+  if (ctx.isAggressiveRightsholder || hasFilmIncident) {
+    return { tier: 'blocked', checks, copyrightExpiresYear }
+  }
+
+  // 'no-bans-recorded' достижим только из этой ветки (копирайт активен/неизвестен) —
+  // для истёкшего копирайта он не выдаётся никогда и не эквивалентен public-domain
+  // нигде в коде. См. спеку, раздел 2.4, «Почему no-bans-recorded не повышается».
+  if (ctx.incidents.length > 0) {
+    return { tier: 'risk', checks, copyrightExpiresYear }
+  }
+
+  return { tier: 'no-bans-recorded', checks, copyrightExpiresYear }
 }

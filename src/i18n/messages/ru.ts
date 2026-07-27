@@ -6,9 +6,13 @@ export const ru: Record<MessageKey, string> = {
   'app.disclaimer':
     'Это помощь в проверке, а не юридическая консультация. Итоговое решение и ответственность за стрим остаются за вами.',
 
-  'tier.green': 'Безопасно',
-  'tier.yellow': 'Проверь дорожку',
-  'tier.red': 'Нельзя',
+  'tier.public-domain': 'Public domain',
+  'tier.needs-check': 'Требует проверки',
+  'tier.no-bans-recorded': 'Копирайт активен до {year}. Банов не зафиксировано',
+  'tier.no-bans-recorded.caveat':
+    'Отсутствие зафиксированных банов — факт о нашей базе, а не о фильме. Претензии приходят с задержкой и выборочно — подробности в «Почему такой вердикт».',
+  'tier.risk': 'Зафиксированы случаи по этой франшизе или правообладателю',
+  'tier.blocked': 'Копирайт активен до {year}',
 
   'filter.tier': 'Вердикт',
   'filter.sound': 'Звук',
@@ -62,6 +66,13 @@ export const ru: Record<MessageKey, string> = {
   'check.mature-risk.pass': 'Метка Mature Content не нужна.',
   'check.mature-risk.fail':
     'Выстави метку Mature Content в настройках стрима. Это не про копирайт, но тоже бан-риск.',
+
+  'incident.pokimane-avatar-watchparty-ban':
+    '7 января 2022 года стримершу Pokimane забанили на Twitch посреди примерно 10-часового Watch Party «Аватар: Легенда об Аанге» после DMCA-претензии от правообладателя.',
+  'incident.2022-vod-purge':
+    'В начале 2022 года несколько стримеров, включая Pokimane и xQc, удалили многолетние VOD\'ы и клипы, опасаясь ретроактивных DMCA-претензий за reaction-контент.',
+  'incident.watch-parties-discontinued-2024':
+    '2 апреля 2024 года Twitch отключил функцию Prime Video Watch Parties — один из немногих встроенных легальных способов совместного просмотра лицензированного стримингового контента на платформе.',
 
   'evidence.wikidata': 'Wikidata',
   'evidence.source.internet-archive': 'Internet Archive',

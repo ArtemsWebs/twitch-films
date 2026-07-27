@@ -12,7 +12,7 @@ function entry(over: Partial<CatalogEntry> = {}): CatalogEntry {
     genres: ['horror'],
     isSilent: true,
     audioLicenseKnown: false,
-    tier: 'green',
+    tier: 'public-domain',
     sourceKinds: ['internet-archive'],
     rating: 7.9,
     popularity: 12,
@@ -23,23 +23,23 @@ function entry(over: Partial<CatalogEntry> = {}): CatalogEntry {
 
 describe('applyFilters', () => {
   it('пустые фильтры ничего не отсекают', () => {
-    const list = [entry(), entry({ id: 'Q2', tier: 'red' })]
+    const list = [entry(), entry({ id: 'Q2', tier: 'blocked' })]
     expect(applyFilters(list, EMPTY_FILTERS)).toHaveLength(2)
   })
 
   it('фильтрует по тиру', () => {
-    const list = [entry({ tier: 'green' }), entry({ id: 'Q2', tier: 'yellow' })]
-    const out = applyFilters(list, { ...EMPTY_FILTERS, tiers: ['green'] })
+    const list = [entry({ tier: 'public-domain' }), entry({ id: 'Q2', tier: 'needs-check' })]
+    const out = applyFilters(list, { ...EMPTY_FILTERS, tiers: ['public-domain'] })
     expect(out.map((e) => e.id)).toEqual(['Q1'])
   })
 
   it('принимает несколько тиров как ИЛИ', () => {
     const list = [
-      entry({ tier: 'green' }),
-      entry({ id: 'Q2', tier: 'yellow' }),
-      entry({ id: 'Q3', tier: 'red' }),
+      entry({ tier: 'public-domain' }),
+      entry({ id: 'Q2', tier: 'needs-check' }),
+      entry({ id: 'Q3', tier: 'blocked' }),
     ]
-    const out = applyFilters(list, { ...EMPTY_FILTERS, tiers: ['green', 'yellow'] })
+    const out = applyFilters(list, { ...EMPTY_FILTERS, tiers: ['public-domain', 'needs-check'] })
     expect(out.map((e) => e.id)).toEqual(['Q1', 'Q2'])
   })
 
@@ -112,13 +112,13 @@ describe('applyFilters', () => {
 
   it('комбинирует фильтры как И', () => {
     const list = [
-      entry({ tier: 'green', isSilent: true, runtimeMin: 80 }),
-      entry({ id: 'Q2', tier: 'green', isSilent: false, runtimeMin: 80 }),
-      entry({ id: 'Q3', tier: 'yellow', isSilent: true, runtimeMin: 80 }),
+      entry({ tier: 'public-domain', isSilent: true, runtimeMin: 80 }),
+      entry({ id: 'Q2', tier: 'public-domain', isSilent: false, runtimeMin: 80 }),
+      entry({ id: 'Q3', tier: 'needs-check', isSilent: true, runtimeMin: 80 }),
     ]
     const out = applyFilters(list, {
       ...EMPTY_FILTERS,
-      tiers: ['green'],
+      tiers: ['public-domain'],
       sound: 'silent',
       runtimeMax: 90,
     })
