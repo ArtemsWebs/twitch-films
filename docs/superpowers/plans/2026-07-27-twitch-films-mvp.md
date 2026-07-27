@@ -100,12 +100,13 @@ npm i -D typescript@7.0.2 vite@8.1.5 @vitejs/plugin-react@6.0.4 vitest@4.1.10 ta
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "types": ["vite/client", "node"],
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "scripts", "api"]
 }
 ```
+
+Про `baseUrl`: в TypeScript 7 опция **удалена** (`TS5102`), а значения в `paths` обязаны начинаться с `./` (`TS5090`). Поэтому `baseUrl` здесь нет, а путь записан как `./src/*` — не опечатка.
 
 - [ ] **Step 4: Создать `vite.config.ts`**
 
