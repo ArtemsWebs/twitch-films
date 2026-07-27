@@ -1,3 +1,5 @@
+import type { VerdictTier } from '../verdict/types'
+
 export type CountryCode = string // ISO 3166-1 alpha-2, заглавными
 export type GenreId = string
 export type LocalizedString = { en: string; ru?: string }
@@ -49,4 +51,30 @@ export type FilmFacts = {
   ratings?: { tmdb?: number; votes?: number; popularity?: number }
   copyright: CopyrightFacts
   sources: WatchSource[]
+}
+
+/** Урезанная запись для index.json. Ровно то, что нужно карточке и фильтрам. */
+export type CatalogEntry = {
+  id: string
+  title: LocalizedString
+  year: number
+  runtimeMin?: number
+  genres: GenreId[]
+  isSilent: boolean
+  audioLicenseKnown: boolean
+  tier: VerdictTier
+  posterPath?: string
+  rating?: number
+  popularity?: number
+  sourceKinds: SourceKind[]
+  directorName?: string
+}
+
+/** Форма index.json. Один тип на два берега: его пишет ingest, читает приложение. */
+export type CatalogIndex = {
+  generatedAt: string
+  total: number
+  byTier: Record<VerdictTier, number>
+  genres: GenreId[]
+  entries: CatalogEntry[]
 }
