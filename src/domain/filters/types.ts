@@ -2,7 +2,7 @@ import type { GenreId, SourceKind } from '../film/types'
 import type { VerdictTier } from '../verdict/types'
 
 export type SoundFilter = 'any' | 'silent' | 'sound'
-export type SortKey = 'rating' | 'year' | 'runtime' | 'popularity'
+export type SortKey = 'rating' | 'year' | 'runtime'
 export type SortDir = 'asc' | 'desc'
 
 export type FilterState = {

@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "imdb_id": "tt0013442",
+    "name": "Nosferatu: A Symphony of Horror",
+    "description": "Vampire Count Orlok expresses interest in a new residence and real estate agent Hutter's wife.",
+    "poster": "https://images.metahub.space/poster/small/tt0013442/img",
+    "genre": ["Fantasy", "Horror"],
+    "runtime": "89 min",
+    "imdbRating": "7.8",
+    "director": ["F.W. Murnau"],
+    "cast": ["Max Schreck", "Alexander Granach", "Gustav von Wangenheim"],
+    "year": "1922",
+    "country": "Germany"
+  }
+}

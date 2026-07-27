@@ -16,9 +16,8 @@ function toEntry(film: AssembledFilm): CatalogEntry {
     audioLicenseKnown:
       film.verdict.checks.find((c) => c.id === 'audio-license')?.status === 'pass',
     tier: film.verdict.tier,
-    posterPath: film.posterPath,
-    rating: film.ratings?.tmdb,
-    popularity: film.ratings?.popularity,
+    posterUrl: film.posterUrl,
+    rating: film.rating,
     sourceKinds: [...new Set(film.sources.map((s) => s.kind))],
     directorName: film.directors[0]?.name,
   }

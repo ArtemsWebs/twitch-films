@@ -45,8 +45,6 @@ function valueOf(e: CatalogEntry, key: SortKey): number | undefined {
       return e.year
     case 'runtime':
       return e.runtimeMin
-    case 'popularity':
-      return e.popularity
   }
 }
 

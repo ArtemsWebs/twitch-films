@@ -14,7 +14,7 @@ export type WikidataFilm = {
   titleEn: string
   titleRu?: string
   year?: number
-  tmdbId?: number
+  imdbId?: string
   durationMin?: number
   isSilent: boolean
   isColor: boolean
@@ -49,7 +49,7 @@ export function groupWikidataRows(res: SparqlResponse): WikidataFilm[] {
         titleEn: row.labelEn?.value ?? id,
         titleRu: row.labelRu?.value,
         year: row.year ? Number(row.year.value) : undefined,
-        tmdbId: row.tmdb ? Number(row.tmdb.value) : undefined,
+        imdbId: row.imdbId?.value,
         durationMin: row.durationMin ? Math.round(Number(row.durationMin.value)) : undefined,
         isSilent: false,
         isColor: !row.bw,
@@ -82,7 +82,7 @@ export function groupWikidataRows(res: SparqlResponse): WikidataFilm[] {
     film.durationMin ??= row.durationMin
       ? Math.round(Number(row.durationMin.value))
       : undefined
-    film.tmdbId ??= row.tmdb ? Number(row.tmdb.value) : undefined
+    film.imdbId ??= row.imdbId?.value
   }
 
   return [...byId.values()]
@@ -123,13 +123,13 @@ async function fetchDetails(ids: string[]): Promise<WikidataFilm[]> {
     const batch = ids.slice(i, i + DETAILS_BATCH)
     const values = batch.map((id) => `wd:${id}`).join(' ')
     const query = `
-      SELECT ?film ?labelEn ?labelRu ?year ?tmdb ?durationMin ?silentGenre
+      SELECT ?film ?labelEn ?labelRu ?year ?imdbId ?durationMin ?silentGenre
              ?ia ?commons ?yt ?directorLabel ?genreLabel ?countryCode ?bw WHERE {
         VALUES ?film { ${values} }
         OPTIONAL { ?film rdfs:label ?labelEn FILTER(LANG(?labelEn) = "en") }
         OPTIONAL { ?film rdfs:label ?labelRu FILTER(LANG(?labelRu) = "ru") }
         OPTIONAL { ?film wdt:P577 ?pubDate . BIND(YEAR(?pubDate) AS ?year) }
-        OPTIONAL { ?film wdt:P4947 ?tmdb }
+        OPTIONAL { ?film wdt:P345 ?imdbId }
         OPTIONAL { ?film wdt:P2047 ?durationMin }
         OPTIONAL { ?film wdt:P136 ?silentGenre FILTER(?silentGenre = wd:${SILENT_FILM_QID}) }
         OPTIONAL { ?film wdt:P724 ?ia }

@@ -34,7 +34,7 @@ export type CopyrightFacts = {
 /** Всё, что вычитано из источников. Никаких выводов. */
 export type FilmFacts = {
   id: string // Wikidata QID
-  tmdbId?: number
+  imdbId?: string // Wikidata P345 — ключ соединения с Cinemeta
   title: LocalizedString
   originalTitle: string
   year: number
@@ -46,9 +46,9 @@ export type FilmFacts = {
   originalLanguage?: string
   isSilent: boolean
   isColor: boolean
-  posterPath?: string
+  posterUrl?: string // абсолютный URL от Cinemeta, а не path на чужом CDN
   overview: LocalizedString
-  ratings?: { tmdb?: number; votes?: number; popularity?: number }
+  rating?: number // рейтинг IMDb из Cinemeta
   copyright: CopyrightFacts
   sources: WatchSource[]
 }
@@ -63,9 +63,8 @@ export type CatalogEntry = {
   isSilent: boolean
   audioLicenseKnown: boolean
   tier: VerdictTier
-  posterPath?: string
+  posterUrl?: string
   rating?: number
-  popularity?: number
   sourceKinds: SourceKind[]
   directorName?: string
 }

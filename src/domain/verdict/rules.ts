@@ -19,8 +19,11 @@ export function copyrightExpired(f: FilmFacts): Check {
 /** Лицензии, при которых показ безопасен без дополнительных условий. */
 export const PD_LICENSES: readonly LicenseId[] = ['pd-mark-1.0', 'cc0']
 
-/** Жанры, которые на Twitch требуют метку Mature Content. */
-const MATURE_GENRES: readonly string[] = ['horror', 'thriller', 'war', 'crime']
+/** Жанры, которые на Twitch требуют метку Mature Content. Экспортируется,
+ *  чтобы ingest/sources/cinemeta.test.ts мог проверить на реальных данных,
+ *  что жанр Cinemeta реально слагифицируется в то же значение — без этого
+ *  список тут и слаги там могли бы молча разойтись. */
+export const MATURE_GENRES: readonly string[] = ['horror', 'thriller', 'war', 'crime']
 
 /** Единственное место, где решается «эта лицензия безопасна».
  *  Явное отсечение 'unknown' — defence in depth: PD_LICENSES его и так не

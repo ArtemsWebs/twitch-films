@@ -1,5 +1,5 @@
 {
-  "head": { "vars": ["film", "labelEn", "labelRu", "year", "tmdb", "durationMin", "silentGenre", "ia", "commons", "yt", "directorLabel", "genreLabel", "countryCode", "bw"] },
+  "head": { "vars": ["film", "labelEn", "labelRu", "year", "imdbId", "durationMin", "silentGenre", "ia", "commons", "yt", "directorLabel", "genreLabel", "countryCode", "bw"] },
   "results": {
     "bindings": [
       {
@@ -7,7 +7,7 @@
         "labelEn": { "xml:lang": "en", "type": "literal", "value": "Nosferatu" },
         "labelRu": { "xml:lang": "ru", "type": "literal", "value": "Носферату, симфония ужаса" },
         "year": { "datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "1922" },
-        "tmdb": { "type": "literal", "value": "653" },
+        "imdbId": { "type": "literal", "value": "tt0013442" },
         "durationMin": { "datatype": "http://www.w3.org/2001/XMLSchema#decimal", "type": "literal", "value": "94" },
         "silentGenre": { "type": "uri", "value": "http://www.wikidata.org/entity/Q226730" },
         "ia": { "type": "literal", "value": "nosferatu" },
@@ -20,7 +20,7 @@
         "labelEn": { "xml:lang": "en", "type": "literal", "value": "Nosferatu" },
         "labelRu": { "xml:lang": "ru", "type": "literal", "value": "Носферату, симфония ужаса" },
         "year": { "datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "1922" },
-        "tmdb": { "type": "literal", "value": "653" },
+        "imdbId": { "type": "literal", "value": "tt0013442" },
         "ia": { "type": "literal", "value": "nosferatu_1922" },
         "genreLabel": { "xml:lang": "en", "type": "literal", "value": "silent film" },
         "countryCode": { "type": "literal", "value": "DE" }
@@ -29,7 +29,7 @@
         "film": { "type": "uri", "value": "http://www.wikidata.org/entity/Q152105" },
         "labelEn": { "xml:lang": "en", "type": "literal", "value": "Night of the Living Dead" },
         "year": { "datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "1968" },
-        "tmdb": { "type": "literal", "value": "10331" },
+        "imdbId": { "type": "literal", "value": "tt0063350" },
         "yt": { "type": "literal", "value": "SNQlIQKPYFI" },
         "directorLabel": { "xml:lang": "en", "type": "literal", "value": "George A. Romero" },
         "genreLabel": { "xml:lang": "en", "type": "literal", "value": "horror film" },

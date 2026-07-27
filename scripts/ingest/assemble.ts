@@ -2,7 +2,7 @@ import type { FilmFacts, WatchSource } from '@/domain/film/types'
 import { evaluateVerdict } from '@/domain/verdict/evaluate'
 import type { Verdict } from '@/domain/verdict/types'
 import type { ArchiveItem } from './sources/archive'
-import type { TmdbMovie } from './sources/tmdb'
+import type { CinemetaMovie } from './sources/cinemeta'
 import type { WikidataFilm } from './sources/wikidata'
 
 export type AssembledFilm = FilmFacts & { verdict: Verdict }
@@ -54,8 +54,7 @@ function buildSources(
 export function assembleFilm(
   wd: WikidataFilm,
   archive: Map<string, ArchiveItem>,
-  tmdbEn: TmdbMovie | undefined,
-  tmdbRu: TmdbMovie | undefined,
+  cinemeta?: CinemetaMovie,
 ): AssembledFilm {
   const sources = buildSources(wd, archive)
 
@@ -66,27 +65,37 @@ export function assembleFilm(
 
   const iaRuntime = wd.iaIds.map((id) => archive.get(id)?.runtimeMin).find(Boolean)
 
+  // wikidata.ts подставляет сам QID вместо labelEn, когда rdfs:label отсутствует
+  // (см. groupWikidataRows) — в этом случае показывать QID вместо названия
+  // не годится, и мы берём английское имя из Cinemeta.
+  const titleEn = wd.titleEn === wd.id ? (cinemeta?.name ?? wd.titleEn) : wd.titleEn
+
   const facts: FilmFacts = {
     id: wd.id,
-    tmdbId: wd.tmdbId,
-    title: { en: tmdbEn?.title ?? wd.titleEn, ru: tmdbRu?.title ?? wd.titleRu },
-    originalTitle: tmdbEn?.originalTitle ?? wd.titleEn,
+    imdbId: wd.imdbId,
+    // ru не подстраховывается Cinemeta — он англоязычный (см. спеку, 2.2).
+    // Отсутствие ru означает отсутствие ключа, а не пустую строку: UI сам
+    // обязан упасть на en, а не показать пустоту.
+    title: { en: titleEn, ru: wd.titleRu },
+    originalTitle: wd.titleEn,
     year: wd.year ?? 0,
-    // Порядок фоллбэка: TMDB покрывает 97%, Wikidata 74%. См. спеку, раздел 2.1.
-    runtimeMin: tmdbEn?.runtimeMin ?? wd.durationMin ?? iaRuntime,
+    // Порядок фоллбэка: Cinemeta покрывает 98.5% каталога по IMDb id, Wikidata —
+    // 74% через P2047, Internet Archive — остаток. См. спеку, раздел 2.2.
+    runtimeMin: cinemeta?.runtimeMin ?? wd.durationMin ?? iaRuntime,
     directors: wd.directors.map((name) => ({ id: name, name })),
-    cast: [],
-    // Слаги из TMDB стабильны; сырые метки Wikidata — только фоллбэк.
-    genres: tmdbEn?.genres.length
-      ? tmdbEn.genres
+    cast: (cinemeta?.cast ?? []).map((name) => ({ id: name, name })),
+    // Слаги из Cinemeta стабильны; сырые метки Wikidata — только фоллбэк.
+    genres: cinemeta?.genres.length
+      ? cinemeta.genres
       : wd.genres.map((g) => g.toLowerCase().replace(/\s+/g, '-')),
     countries: wd.countries,
-    originalLanguage: tmdbEn?.originalLanguage,
     isSilent,
     isColor: wd.isColor,
-    posterPath: tmdbEn?.posterPath,
-    overview: { en: tmdbEn?.overview ?? '', ru: tmdbRu?.overview },
-    ratings: tmdbEn?.ratings,
+    posterUrl: cinemeta?.posterUrl,
+    // ru-описания у Cinemeta нет и не появится в этой задаче: Wikidata
+    // schema:description не запрашивается wikidata.ts. Известный пробел.
+    overview: { en: cinemeta?.description ?? '' },
+    rating: cinemeta?.imdbRating,
     copyright: {
       // Выборка построена на P6216 = public domain, поэтому статус известен.
       wikidataStatus: 'public-domain',

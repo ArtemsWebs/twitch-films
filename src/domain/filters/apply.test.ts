@@ -15,7 +15,6 @@ function entry(over: Partial<CatalogEntry> = {}): CatalogEntry {
     tier: 'public-domain',
     sourceKinds: ['internet-archive'],
     rating: 7.9,
-    popularity: 12,
     directorName: 'F. W. Murnau',
     ...over,
   }

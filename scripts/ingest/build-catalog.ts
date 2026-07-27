@@ -1,7 +1,7 @@
 import { assembleFilm } from './assemble'
 import { writeShards } from './shard'
 import { loadArchiveItems } from './sources/archive'
-import { loadTmdbMovies, readApiKey, type TmdbMovie } from './sources/tmdb'
+import { loadCinemetaMovies } from './sources/cinemeta'
 import { loadWikidataFilms } from './sources/wikidata'
 
 async function main(): Promise<void> {
@@ -13,29 +13,15 @@ async function main(): Promise<void> {
   const iaIds = [...new Set(films.flatMap((f) => f.iaIds))]
   const archive = await loadArchiveItems(iaIds)
 
-  console.log('[ingest] 3/4 TMDB — длительность, постеры, жанры')
-  let tmdbEn = new Map<number, TmdbMovie>()
-  let tmdbRu = new Map<number, TmdbMovie>()
-  if (readApiKey()) {
-    const tmdbIds = films.map((f) => f.tmdbId).filter((id): id is number => Boolean(id))
-    tmdbEn = await loadTmdbMovies(tmdbIds, 'en-US')
-    tmdbRu = await loadTmdbMovies(tmdbIds, 'ru-RU')
-  } else {
-    console.warn(
-      '[ingest] TMDB_API_KEY не задан — пропускаю шаг TMDB. ' +
-        'Постеры, описания, длительность и рейтинги от TMDB, а также жанры-слаги ' +
-        'будут отсутствовать; шарды соберутся из Wikidata + Internet Archive.',
-    )
-  }
+  // Cinemeta не требует ключа — запрашивается всегда. Ключ соединения — IMDb id
+  // из Wikidata P345, покрытие 98.5% (см. спеку, раздел 2.2).
+  console.log('[ingest] 3/4 Cinemeta — постеры, описания, жанры, рейтинг IMDb')
+  const imdbIds = [...new Set(films.map((f) => f.imdbId).filter((id): id is string => Boolean(id)))]
+  const cinemeta = await loadCinemetaMovies(imdbIds)
 
   console.log('[ingest] 4/4 сборка фактов и расчёт вердиктов')
   const assembled = films.map((f) =>
-    assembleFilm(
-      f,
-      archive,
-      f.tmdbId ? tmdbEn.get(f.tmdbId) : undefined,
-      f.tmdbId ? tmdbRu.get(f.tmdbId) : undefined,
-    ),
+    assembleFilm(f, archive, f.imdbId ? cinemeta.get(f.imdbId) : undefined),
   )
 
   const index = await writeShards(assembled)

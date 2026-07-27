@@ -42,13 +42,13 @@ describe('groupWikidataRows', () => {
     expect(notld.isSilent).toBe(false)
   })
 
-  it('парсит числовые поля', () => {
+  it('парсит числовые поля и IMDb id', () => {
     expect(nosferatu.year).toBe(1922)
-    expect(nosferatu.tmdbId).toBe(653)
+    expect(nosferatu.imdbId).toBe('tt0013442')
     expect(nosferatu.durationMin).toBe(94)
   })
 
-  it('оставляет длительность пустой, когда её нет — её потом даст TMDB', () => {
+  it('оставляет длительность пустой, когда её нет — её потом даст Cinemeta', () => {
     expect(notld.durationMin).toBeUndefined()
   })
 
