@@ -62,7 +62,7 @@
 cd D:/PetProject/twitch-films
 npm init -y
 npm i react@19.2.8 react-dom@19.2.8 @tanstack/react-router@1.170.18 @tanstack/react-query@5.101.4 @tanstack/react-virtual@3.14.8
-npm i -D typescript@7.0.2 vite@8.1.5 @vitejs/plugin-react@5.1.0 vitest@4.1.10 tailwindcss@4.3.3 @tailwindcss/vite@4.3.3 @types/react@19.2.8 @types/react-dom@19.2.8 @types/node@24.4.0 tsx@4.20.6
+npm i -D typescript@7.0.2 vite@8.1.5 @vitejs/plugin-react@6.0.4 vitest@4.1.10 tailwindcss@4.3.3 @tailwindcss/vite@4.3.3 @types/react@19.2.17 @types/react-dom@19.2.3 @types/node@^24 tsx@4.23.1
 ```
 
 - [ ] **Step 2: Записать `package.json` скрипты**
@@ -4538,7 +4538,7 @@ git commit -m "feat: прокси TMDB и режим проверки произ
 - [ ] **Step 1: Поставить окружение для тестов компонентов**
 
 ```bash
-npm i -D jsdom@27.0.0 @testing-library/react@16.3.0 @testing-library/dom@10.4.1
+npm i -D jsdom@30.0.0 @testing-library/react@16.3.2 @testing-library/dom@10.4.1
 ```
 
 - [ ] **Step 2: Разделить окружения тестов**
