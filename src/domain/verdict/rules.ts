@@ -1,5 +1,5 @@
-import type { FilmFacts } from '../film/types'
-import type { Check } from './types'
+import type { CountryCode, FilmFacts, LicenseId, WatchSource } from '../film/types'
+import type { Check, VerdictContext } from './types'
 
 function wikidataEvidence(id: string) {
   return { sourceUrl: `https://www.wikidata.org/wiki/${id}`, labelId: 'evidence.wikidata' }
@@ -14,4 +14,65 @@ export function copyrightExpired(f: FilmFacts): Check {
     return { id, status: 'fail', evidence: wikidataEvidence(f.id) }
   }
   return { id, status: 'unknown' }
+}
+
+/** Лицензии, при которых показ безопасен без дополнительных условий. */
+const PD_LICENSES: readonly LicenseId[] = ['pd-mark-1.0', 'cc0']
+
+/** Жанры, которые на Twitch требуют метку Mature Content. */
+const MATURE_GENRES: readonly string[] = ['horror', 'thriller', 'war', 'crime']
+
+function playable(f: FilmFacts): WatchSource[] {
+  return f.sources.filter((s) => s.kind !== 'provider')
+}
+
+function sourceEvidence(s: WatchSource) {
+  return { sourceUrl: s.url, labelId: `evidence.source.${s.kind}` }
+}
+
+export function hasPlayableSource(f: FilmFacts): Check {
+  const id = 'playable-source' as const
+  const [first] = playable(f)
+  return first
+    ? { id, status: 'pass', evidence: sourceEvidence(first) }
+    : { id, status: 'fail' }
+}
+
+export function videoLicenseExplicit(f: FilmFacts): Check {
+  const id = 'video-license' as const
+  const sources = playable(f)
+  const ok = sources.find((s) => s.videoLicense && PD_LICENSES.includes(s.videoLicense))
+  if (ok) return { id, status: 'pass', evidence: sourceEvidence(ok) }
+  const stated = sources.find((s) => s.videoLicense)
+  if (stated) return { id, status: 'fail', evidence: sourceEvidence(stated) }
+  return { id, status: 'unknown' }
+}
+
+export function audioLicenseKnown(f: FilmFacts): Check {
+  const id = 'audio-license' as const
+  const sources = playable(f)
+  const ok = sources.find(
+    (s) => s.audioLicense && s.audioLicense !== 'unknown' && PD_LICENSES.includes(s.audioLicense),
+  )
+  if (ok) return { id, status: 'pass', evidence: sourceEvidence(ok) }
+  const restored = sources.find((s) => s.hasRestoredScore)
+  if (restored) return { id, status: 'fail', evidence: sourceEvidence(restored) }
+  return { id, status: 'unknown' }
+}
+
+export function silent(f: FilmFacts): Check {
+  return { id: 'silent', status: f.isSilent ? 'pass' : 'fail' }
+}
+
+export function pdInRegion(f: FilmFacts, ctx: VerdictContext): Check {
+  const id = 'pd-in-region' as const
+  const regions: CountryCode[] = f.copyright.publicDomainIn
+  if (regions.includes(ctx.region)) return { id, status: 'pass' }
+  if (regions.length > 0) return { id, status: 'fail' }
+  return { id, status: 'unknown' }
+}
+
+export function matureRisk(f: FilmFacts): Check {
+  const risky = f.genres.some((g) => MATURE_GENRES.includes(g))
+  return { id: 'mature-risk', status: risky ? 'fail' : 'pass' }
 }
