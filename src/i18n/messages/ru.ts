@@ -6,13 +6,13 @@ export const ru: Record<MessageKey, string> = {
   'app.disclaimer':
     'Это помощь в проверке, а не юридическая консультация. Итоговое решение и ответственность за стрим остаются за вами.',
 
-  'tier.public-domain': 'Public domain',
+  'tier.public-domain': 'Безопасный',
   'tier.needs-check': 'Требует проверки',
   'tier.no-bans-recorded': 'Копирайт активен до {year}. Банов не зафиксировано',
   'tier.no-bans-recorded.caveat':
     'Отсутствие зафиксированных банов — факт о нашей базе, а не о фильме. Претензии приходят с задержкой и выборочно — подробности в «Почему такой вердикт».',
-  'tier.risk': 'Зафиксированы случаи по этой франшизе или правообладателю',
-  'tier.blocked': 'Копирайт активен до {year}',
+  'tier.risk': 'Риск бана',
+  'tier.blocked': 'Заблокирован',
 
   'filter.tier': 'Вердикт',
   'filter.sound': 'Звук',
@@ -25,6 +25,14 @@ export const ru: Record<MessageKey, string> = {
   'filter.years': 'Годы',
   'filter.source': 'Источник',
   'filter.search': 'Поиск по названию или режиссёру',
+  'filter.sort': 'Сортировка',
+  'filter.more': 'Ещё фильтры',
+  'filter.drawer.title': 'Расширенные фильтры',
+  'filter.drawer.close': 'Закрыть',
+  'filter.runtime.min': 'Длительность от',
+  'filter.runtime.max': 'Длительность до',
+  'filter.years.from': 'Год от',
+  'filter.years.to': 'Год до',
   'filter.reset': 'Сбросить',
 
   'sort.rating': 'Рейтинг',
