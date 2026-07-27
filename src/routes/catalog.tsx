@@ -5,7 +5,8 @@ import { applyFilters, sortEntries } from '@/domain/filters/apply'
 import type { SortKey } from '@/domain/filters/types'
 import { fetchCatalogIndex } from '@/data/catalog/client'
 import { useI18n } from '@/i18n/I18nProvider'
-import { CatalogGrid } from '@/ui/features/catalog/CatalogGrid'
+import type { MessageKey } from '@/i18n/messages'
+import { CatalogGrid, type Density } from '@/ui/features/catalog/CatalogGrid'
 import { FilterBar } from '@/ui/features/catalog/FilterBar'
 import {
   filtersToSearch,
@@ -20,6 +21,7 @@ function CatalogPage() {
   const navigate = useNavigate({ from: catalogRoute.id })
   const search = catalogRoute.useSearch()
   const [sort, setSort] = useState<SortKey>('rating')
+  const [density, setDensity] = useState<Density>('normal')
 
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['catalog'],
@@ -65,7 +67,21 @@ function CatalogPage() {
           genres={data.genres}
         />
       </div>
-      <CatalogGrid entries={visible} />
+      <div className="mb-3 flex justify-end gap-0.5">
+        {(['normal', 'compact'] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setDensity(value)}
+            className={`rounded px-2.5 py-1 text-[10px] font-semibold ${
+              density === value ? 'bg-surface-2 text-txt' : 'text-txt-2'
+            }`}
+          >
+            {t(`density.${value}` as MessageKey)}
+          </button>
+        ))}
+      </div>
+      <CatalogGrid entries={visible} density={density} />
     </>
   )
 }

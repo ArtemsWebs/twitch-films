@@ -4,11 +4,19 @@ import type { CatalogEntry } from '@/domain/film/types'
 import { useI18n } from '@/i18n/I18nProvider'
 import { FilmCard } from '@/ui/components/FilmCard'
 
-const CARD_MIN_WIDTH = 170
-const ROW_HEIGHT = 380
+export type Density = 'normal' | 'compact'
+
+const CARD_WIDTH: Record<Density, number> = { normal: 170, compact: 120 }
+const ROW_HEIGHT: Record<Density, number> = { normal: 380, compact: 285 }
 const GAP = 16
 
-export function CatalogGrid({ entries }: { entries: CatalogEntry[] }) {
+export function CatalogGrid({
+  entries,
+  density,
+}: {
+  entries: CatalogEntry[]
+  density: Density
+}) {
   const { t } = useI18n()
   const parentRef = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(5)
@@ -17,17 +25,17 @@ export function CatalogGrid({ entries }: { entries: CatalogEntry[] }) {
     const el = parentRef.current
     if (!el) return
     const observer = new ResizeObserver(() => {
-      setColumns(Math.max(2, Math.floor(el.clientWidth / (CARD_MIN_WIDTH + GAP))))
+      setColumns(Math.max(2, Math.floor(el.clientWidth / (CARD_WIDTH[density] + GAP))))
     })
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [density])
 
   const rowCount = Math.ceil(entries.length / columns)
   const virtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => ROW_HEIGHT[density],
     overscan: 3,
   })
 
